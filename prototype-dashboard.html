@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinManager · Dashboard</title>
+    <style>
+      :root {
+        --ink: #132238;
+        --muted: #53647a;
+        --blue: #234fe4;
+        --line: #dfe6f0;
+        --bg: #f2f5fa;
+        --nav: #111e33;
+        --green: #08785a;
+        --red: #bf3447;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button,
+      select,
+      summary {
+        cursor: pointer;
+      }
+      button,
+      input,
+      select,
+      summary {
+        color: inherit;
+      }
+      button,
+      select,
+      input {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: white;
+        padding: 8px 11px;
+      }
+      button:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      :focus-visible {
+        outline: 2px solid #4169ff;
+        outline-offset: 3px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .rail {
+        background: var(--nav);
+        color: #d3dded;
+        padding: 23px 15px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+      }
+      .brand {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+        color: white;
+        font-size: 20px;
+        font-weight: 750;
+        padding: 0 8px 23px;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #3158ee;
+        color: white;
+      }
+      .nav-label {
+        font-size: 11px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #9cafcb;
+        margin: 20px 9px 6px;
+      }
+      .rail a {
+        display: flex;
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 7px;
+        margin: 3px 0;
+      }
+      .rail a[aria-current] {
+        background: #2c4cc4;
+        color: white;
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .grow {
+        flex: 1;
+      }
+      .who summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        background: #e8efff;
+        color: #2449c1;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-weight: 700;
+      }
+      .who {
+        position: relative;
+      }
+      .popup {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 7px);
+        min-width: 190px;
+        padding: 11px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        box-shadow: 0 10px 30px #18274920;
+        z-index: 5;
+      }
+      main {
+        max-width: 1600px;
+        margin: auto;
+        padding: 25px 24px 36px;
+      }
+      .intro,
+      .toolbar,
+      .panel-head,
+      .paging,
+      .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 31px;
+        letter-spacing: -0.8px;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      .primary {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      .primary:hover {
+        background: #183ab7;
+        color: white;
+      }
+      .buttons,
+      .filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .toolbar {
+        margin: 17px 0;
+        padding: 12px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .filter {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .account-menu {
+        position: relative;
+      }
+      .account-menu summary {
+        list-style: none;
+        border: 1px solid var(--line);
+        padding: 8px 11px;
+        border-radius: 7px;
+      }
+      .account-menu .popup {
+        left: 0;
+        right: auto;
+        width: 235px;
+      }
+      .account-menu label,
+      .settings label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 5px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      .panel {
+        grid-column: span var(--span, 12);
+        min-width: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 15px 17px;
+        scroll-margin-top: 75px;
+      }
+      .panel-head {
+        margin-bottom: 12px;
+      }
+      .panel-head details {
+        position: relative;
+      }
+      .panel-head summary {
+        list-style: none;
+        border-radius: 5px;
+        padding: 0 8px;
+        font-size: 20px;
+      }
+      .panel-head .popup button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 4px 0;
+      }
+      .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .drag {
+        cursor: grab;
+        padding: 4px 8px;
+      }
+      .drag:active {
+        cursor: grabbing;
+      }
+      .panel.drop-target {
+        outline: 2px dashed var(--blue);
+        outline-offset: -3px;
+      }
+      .panel.dragging {
+        opacity: 0.5;
+      }
+      .module-filter {
+        margin: 0 0 11px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .module-filter .error {
+        width: 100%;
+      }
+      .loading {
+        border-radius: 8px;
+        min-height: 102px;
+        background: linear-gradient(
+          100deg,
+          #edf1f7 30%,
+          #f8faff 50%,
+          #edf1f7 70%
+        );
+        background-size: 200%;
+        animation: load 1.25s linear infinite;
+        padding: 12px;
+        color: var(--muted);
+      }
+      @keyframes load {
+        to {
+          background-position: -200%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+        }
+      }
+      .metrics,
+      .accounts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+        gap: 9px;
+      }
+      .metric,
+      .account {
+        border: 1px solid #e6ebf4;
+        background: #f8faff;
+        border-radius: 9px;
+        padding: 10px 12px;
+        text-align: left;
+        min-width: 0;
+      }
+      .metric strong,
+      .account strong {
+        display: block;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .metric.hero {
+        background: #eaf0ff;
+        border-color: #d9e3ff;
+      }
+      .metric.alert {
+        background: #fff4eb;
+      }
+      .metric.green {
+        background: #edf8f4;
+      }
+      .metric.red {
+        background: #fff0f2;
+      }
+      .account[aria-pressed="true"] {
+        border-color: #2e55e7;
+        background: #eff3ff;
+      }
+      .bank {
+        display: inline-grid;
+        place-items: center;
+        background: #e5edff;
+        color: #2049bd;
+        min-width: 34px;
+        height: 30px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 750;
+        margin-right: 6px;
+      }
+      .currency-group + .currency-group {
+        margin-top: 13px;
+      }
+      .currency-group h3 {
+        margin-bottom: 7px;
+        color: #44556e;
+      }
+      .chart {
+        width: 100%;
+        display: block;
+        height: 205px;
+      }
+      .legend {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+      .pie-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 7px 0;
+      }
+      .pie {
+        width: 99px;
+        height: 99px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .pie-legend {
+        display: grid;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .pie-legend b {
+        font-variant-numeric: tabular-nums;
+      }
+      .chart-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid #edf0f5;
+      }
+      th {
+        background: #f5f7fb;
+        font-size: 12px;
+        color: #43536b;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .tag {
+        display: inline-block;
+        border-radius: 5px;
+        padding: 2px 7px;
+        background: #eaf4ff;
+        color: #2455ad;
+        font-size: 12px;
+      }
+      .tag.ok {
+        background: #e9f7ef;
+        color: var(--green);
+      }
+      .tag.warn {
+        background: #fff1db;
+        color: #8a4200;
+      }
+      .green-text {
+        color: var(--green);
+      }
+      .red-text {
+        color: var(--red);
+      }
+      .paging {
+        margin-top: 10px;
+      }
+      .empty {
+        padding: 24px 10px;
+        text-align: center;
+        color: var(--muted);
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        color: var(--ink);
+        padding: 20px;
+        max-width: calc(100% - 24px);
+        width: 475px;
+        box-shadow: 0 22px 70px #08152733;
+      }
+      dialog::backdrop {
+        background: #101c386f;
+      }
+      dialog h2 {
+        margin-bottom: 11px;
+      }
+      .field {
+        display: grid;
+        gap: 3px;
+        margin: 8px 0;
+      }
+      .form-actions {
+        justify-content: flex-end;
+        margin-top: 13px;
+      }
+      .error {
+        color: var(--red);
+        min-height: 20px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 19px;
+        right: 19px;
+        z-index: 8;
+        background: #132238;
+        color: white;
+        border-radius: 8px;
+        padding: 10px 13px;
+        max-width: calc(100% - 38px);
+      }
+      .toast:empty {
+        display: none;
+      }
+      .collapsed .shell {
+        grid-template-columns: 0 minmax(0, 1fr);
+      }
+      .collapsed .rail {
+        visibility: hidden;
+        padding: 0;
+      }
+      @media (max-width: 1150px) {
+        .panel {
+          grid-column: span 12;
+        }
+        .metrics {
+          grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        }
+      }
+      @media (max-width: 740px) {
+        .shell,
+        .collapsed .shell {
+          display: block;
+        }
+        .rail,
+        .collapsed .rail {
+          display: none;
+        }
+        .nav-open .rail {
+          display: block;
+          visibility: visible;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 224px;
+          z-index: 7;
+          padding: 23px 15px;
+          box-shadow: 0 0 0 100vmax #101c386f;
+        }
+        .top {
+          padding: 9px 12px;
+        }
+        main {
+          padding: 17px 11px;
+        }
+        .panel {
+          padding: 12px;
+        }
+        .filter {
+          flex-wrap: wrap;
+        }
+        .top .muted {
+          display: none;
+        }
+        table.mobile thead {
+          display: none;
+        }
+        table.mobile,
+        table.mobile tbody,
+        table.mobile tr,
+        table.mobile td {
+          display: block;
+          white-space: normal;
+        }
+        table.mobile tr {
+          padding: 7px;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          margin-bottom: 7px;
+        }
+        table.mobile td {
+          display: flex;
+          justify-content: space-between;
+          gap: 9px;
+          border: 0;
+          padding: 4px 2px;
+        }
+        table.mobile td::before {
+          content: attr(data-label);
+          color: var(--muted);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail" id="rail" aria-label="Điều hướng nghiệp vụ">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">F</span>FinManager
+        </div>
+        <div class="nav-label">Tổng quan</div>
+        <a href="#dashboard" aria-current="page">▦ <span>Dashboard</span></a>
+        <div class="nav-label">Tài khoản và dòng tiền</div>
+        <a href="#accounts">▤ <span>Số dư tài khoản</span></a
+        ><a href="#trend">↗ <span>Biến động số dư</span></a>
+        <div class="nav-label">Giao dịch</div>
+        <a href="#recent">≡ <span>Giao dịch gần đây</span></a
+        ><a href="#transfers">⇄ <span>Chuyển tiền nội bộ</span></a>
+      </aside>
+      <div>
+        <header class="top">
+          <button
+            id="toggle-nav"
+            aria-label="Mở hoặc thu gọn menu"
+            aria-controls="rail"
+            aria-expanded="true"
+          >
+            ☰</button
+          ><strong>FinManager</strong><span class="muted">/ Dashboard</span>
+          <div class="grow"></div>
+          <span class="tag">Dữ liệu mô phỏng</span>
+          <details class="who">
+            <summary>
+              <span class="avatar" aria-hidden="true">FM</span
+              ><span>Chủ hệ thống ▾</span>
+            </summary>
+            <div class="popup">
+              Chủ hệ thống
+              <div><button id="signout">Đăng xuất bản demo</button></div>
+            </div>
+          </details>
+        </header>
+        <main id="dashboard">
+          <div class="intro">
+            <div>
+              <h1>Bảng điều khiển</h1>
+              <p class="muted">Số dư, dòng tiền và giao dịch theo tài khoản</p>
+            </div>
+            <div class="buttons">
+              <button id="settings-open">⚙ Cấu hình</button
+              ><button class="primary" id="insert">＋ Chèn giao dịch</button>
+            </div>
+          </div>
+          <div class="toolbar"><small id="snapshot"></small></div>
+          <div class="grid" id="modules"></div>
+        </main>
+      </div>
+    </div>
+    <dialog id="settings">
+      <h2>Cấu hình Dashboard</h2>
+      <div class="settings" id="settings-list"></div>
+      <div class="form-actions">
+        <button id="reset">Khôi phục mặc định</button
+        ><button class="primary" data-close>Đóng</button>
+      </div>
+    </dialog>
+    <dialog id="detail">
+      <h2>Chi tiết giao dịch</h2>
+      <div id="detail-body"></div>
+      <div class="form-actions"><button data-close>Đóng</button></div>
+    </dialog>
+    <dialog id="entry">
+      <h2>Chèn giao dịch</h2>
+      <form id="entry-form">
+        <label class="field"
+          >Tài khoản
+          <select name="account" required></select
+        ></label>
+        <label class="field"
+          >Ngày hạch toán (dd/MM/yyyy)
+          <input name="day" required maxlength="10"
+        /></label>
+        <label class="field"
+          >Hướng tiền
+          <select name="direction">
+            <option value="in">Tiền vào</option>
+            <option value="out">Tiền ra</option>
+          </select></label
+        >
+        <label class="field"
+          >Số tiền theo nguyên tệ
+          <input
+            name="amount"
+            type="number"
+            min="1"
+            max="100000000000"
+            step="1"
+            required
+        /></label>
+        <label class="field"
+          >Nội dung <input name="memo" maxlength="100" required
+        /></label>
+        <div class="error" id="entry-error" role="alert"></div>
+        <div class="form-actions">
+          <button type="button" data-close>Hủy</button
+          ><button class="primary">Lưu giao dịch</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const accounts = [
+        {
+          id: "vcb",
+          bank: "VCB",
+          name: "Vietcombank",
+          tail: "8024",
+          cc: "VND",
+          open: 150000000,
+          debt: 24500000,
+          color: "#2958e7",
+        },
+        {
+          id: "tcb",
+          bank: "TCB",
+          name: "Techcombank",
+          tail: "6147",
+          cc: "VND",
+          open: 70000000,
+          debt: 10400000,
+          color: "#18a68a",
+        },
+        {
+          id: "mb",
+          bank: "MB",
+          name: "MB Bank",
+          tail: "3256",
+          cc: "VND",
+          open: 38000000,
+          debt: 6800000,
+          color: "#8b70f6",
+        },
+      ];
+      const account = (id) => accounts.find((a) => a.id === id);
+      const rows = [];
+      const transfers = [];
+      const add = (day, id, amount, memo, status = "Đã khớp", pair = "") =>
+        rows.push({
+          key: "GD-" + String(rows.length + 1).padStart(4, "0"),
+          day,
+          id,
+          amount,
+          memo,
+          status,
+          pair,
+        });
+      function transfer(day, from, to, amount) {
+        const key = "NB-" + String(transfers.length + 1).padStart(3, "0");
+        transfers.push({ key, day, from, to, amount, cc: account(from).cc });
+        add(day, from, -amount, "Chuyển tiền nội bộ", "Đã khớp", key);
+        add(day, to, amount, "Nhận tiền nội bộ", "Đã khớp", key);
+      }
+      for (let m = 1; m <= 6; m++) {
+        const date = (d) =>
+          "2026-" +
+          String(m).padStart(2, "0") +
+          "-" +
+          String(d).padStart(2, "0");
+        add(date(3), "vcb", 12400000, "Thu tiền dịch vụ");
+        add(date(6), "tcb", -6200000, "Thanh toán nhà cung cấp");
+        transfer(date(9), "vcb", "tcb", 8000000 + m * 500000);
+        add(date(12), "mb", 4800000, "Khách hàng thanh toán");
+        add(date(18), "vcb", -10400000, "Chi phí vận hành");
+        transfer(date(21), "tcb", "mb", 2600000 + m * 300000);
+        add(
+          date(23),
+          "mb",
+          -7900000,
+          "Chi trả vận chuyển",
+          m === 6 ? "Nghi vấn" : "Đã khớp",
+        );
+        add(date(27), "tcb", 18350000, "Thu tiền đơn hàng");
+        add(
+          date(29 - (m % 2)),
+          "vcb",
+          5350000,
+          "Thu bổ sung",
+          m === 6 ? "Chờ đối soát" : "Đã khớp",
+        );
+      }
+      const defs = [
+        ["overview", "Thống kê chung", 12],
+        ["accounts", "Số dư tài khoản", 12],
+        ["allocation", "Phân bố tài sản", 5],
+        ["trend", "Biến động số dư", 7],
+        ["recent", "Giao dịch gần đây", 12],
+        ["volume", "Lượng giao dịch nội bộ", 5],
+        ["transfers", "Giao dịch nội bộ gần đây", 7],
+      ];
+      const defaults = () =>
+        defs.map(([id, title, span]) => ({ id, title, span, visible: true }));
+      let prefs = defaults();
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("finmanager-dashboard-v1"),
+        );
+        if (
+          Array.isArray(saved) &&
+          saved.length === defs.length &&
+          new Set(saved.map((x) => x.id)).size === defs.length &&
+          saved.every(
+            (x) =>
+              defs.some((d) => d[0] === x.id) &&
+              [5, 6, 7, 12].includes(x.span) &&
+              typeof x.visible === "boolean",
+          )
+        ) {
+          prefs = saved.map((x) => ({
+            ...x,
+            title: defs.find((d) => d[0] === x.id)[1],
+          }));
+        }
+      } catch {}
+      const balanceDate = "2026-06-30";
+      const defaultFilter = () => ({
+        from: "2026-06-01",
+        to: balanceDate,
+        ids: accounts.map((a) => a.id),
+        mode: "month",
+        page: 0,
+      });
+      const filters = Object.fromEntries(
+        ["trend", "recent", "volume", "transfers"].map((id) => [
+          id,
+          defaultFilter(),
+        ]),
+      );
+      const overviewFilter = defaultFilter();
+      const moduleLoads = new WeakMap();
+      let toastTimer,
+        draggedId = "",
+        moveId = "";
+      const pageSize = 5;
+      const money = (n, cc) =>
+        new Intl.NumberFormat("vi-VN", {
+          maximumFractionDigits: 0,
+        }).format(n) +
+        " " +
+        cc;
+      const dayText = (s) => s.split("-").reverse().join("/");
+      const escapeHtml = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      function parseDay(s) {
+        const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s.trim());
+        if (!match || +match[3] < 1900) return "";
+        const iso = match[3] + "-" + match[2] + "-" + match[1];
+        const date = new Date(iso + "T00:00:00Z");
+        return Number.isFinite(+date) && date.toISOString().slice(0, 10) === iso
+          ? iso
+          : "";
+      }
+      const selected = (filter) =>
+        accounts.filter((a) => filter.ids.includes(a.id));
+      const inRange = (filter, d) => d >= filter.from && d <= filter.to;
+      const scopedRows = (filter) =>
+        rows.filter(
+          (r) =>
+            inRange(filter, r.day) &&
+            selected(filter).some((a) => a.id === r.id),
+        );
+      const scopedTransfers = (filter) =>
+        transfers.filter(
+          (t) =>
+            inRange(filter, t.day) &&
+            selected(filter).some((a) => [t.from, t.to].includes(a.id)),
+        );
+      const sum = (xs, f) => xs.reduce((n, x) => n + f(x), 0);
+      const balance = (a, day) =>
+        a.open +
+        sum(
+          rows.filter((r) => r.id === a.id && r.day <= day),
+          (r) => r.amount,
+        );
+      const currencies = (filter) => [
+        ...new Set(selected(filter).map((a) => a.cc)),
+      ];
+      function message(s) {
+        $("toast").textContent = s;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($("toast").textContent = ""), 2900);
+      }
+      function save() {
+        try {
+          localStorage.setItem(
+            "finmanager-dashboard-v1",
+            JSON.stringify(prefs),
+          );
+        } catch {}
+      }
+      function change(id, action) {
+        const item = prefs.find((p) => p.id === id);
+        if (action === "hide") item.visible = false;
+        if (action === "size") item.span = item.span === 12 ? 6 : 12;
+        if (action === "up" || action === "down") {
+          const visible = prefs.filter((p) => p.visible);
+          const other =
+            visible[visible.indexOf(item) + (action === "up" ? -1 : 1)];
+          if (other) {
+            const i = prefs.indexOf(item),
+              j = prefs.indexOf(other);
+            [prefs[i], prefs[j]] = [prefs[j], prefs[i]];
+          }
+        }
+        save();
+        render();
+      }
+      const empty = (msg = "Không có dữ liệu trong phạm vi đã chọn.") =>
+        '<div class="empty">' + msg + "</div>";
+      const group = (cc, content) =>
+        '<div class="currency-group"><h3>' + cc + "</h3>" + content + "</div>";
+      const metric = (name, value, cl = "") =>
+        '<div class="metric ' +
+        cl +
+        '"><small>' +
+        name +
+        "</small><strong>" +
+        value +
+        "</strong></div>";
+      function overview() {
+        const filter = overviewFilter;
+        return (
+          currencies(filter)
+            .map((cc) => {
+              const aa = selected(filter).filter((a) => a.cc === cc),
+                rr = scopedRows(filter).filter((r) => account(r.id).cc === cc),
+                tt = scopedTransfers(filter).filter((t) => t.cc === cc);
+              const available = sum(aa, (a) => balance(a, balanceDate)),
+                debt = sum(aa, (a) => a.debt);
+              const ins = rr.filter((r) => r.amount > 0),
+                outs = rr.filter((r) => r.amount < 0);
+              return group(
+                cc,
+                '<div class="metrics">' +
+                  [
+                    metric("Tài sản sẵn có", money(available, cc), "hero"),
+                    metric("Tài sản công nợ", money(debt, cc)),
+                    metric(
+                      "Tài sản ước tính",
+                      money(available + debt, cc),
+                      "hero",
+                    ),
+                    metric(
+                      "Khách hàng",
+                      sum(aa, (a) => (a.id === "vcb" ? 16 : 4)),
+                    ),
+                    metric("Giao dịch đến", ins.length),
+                    metric("Giao dịch đi", outs.length),
+                    metric("Giao dịch nội bộ", tt.length),
+                    metric(
+                      "Tiền đã chuyển vào",
+                      money(
+                        sum(ins, (r) => r.amount),
+                        cc,
+                      ),
+                      "green",
+                    ),
+                    metric(
+                      "Tiền đã chuyển ra",
+                      money(-sum(outs, (r) => r.amount), cc),
+                      "red",
+                    ),
+                    metric(
+                      "Nghi vấn dòng tiền",
+                      rr.filter((r) => r.status === "Nghi vấn").length,
+                      "alert",
+                    ),
+                  ].join("") +
+                  "</div>",
+              );
+            })
+            .join("") || empty()
+        );
+      }
+      function accountCards() {
+        return (
+          '<div class="accounts">' +
+          accounts
+            .map(
+              (a) =>
+                '<div class="account"><span class="bank">' +
+                a.bank +
+                "</span>" +
+                a.name +
+                "<br><small>···· " +
+                a.tail +
+                "</small><strong>" +
+                money(balance(a, balanceDate), a.cc) +
+                "</strong></div>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function allocation() {
+        return (
+          currencies(overviewFilter)
+            .map((cc) => {
+              const valid = accounts
+                .filter((a) => a.cc === cc)
+                .map((a) => ({ ...a, value: balance(a, balanceDate) }))
+                .filter((a) => a.value > 0);
+              const total = sum(valid, (a) => a.value);
+              let cursor = 0;
+              if (!total)
+                return group(cc, empty("Không có số dư dương để phân bổ."));
+              const gradient = valid.map((a) => {
+                const start = cursor;
+                cursor += (100 * a.value) / total;
+                return a.color + " " + start + "% " + cursor + "%";
+              });
+              return group(
+                cc,
+                '<div class="pie-row"><div role="img" aria-label="Biểu đồ phân bố số dư dương ' +
+                  cc +
+                  '" class="pie" style="background:conic-gradient(' +
+                  gradient.join(",") +
+                  ')"></div><div class="pie-legend">' +
+                  valid
+                    .map(
+                      (a) =>
+                        '<div><i class="dot" style="background:' +
+                        a.color +
+                        '"></i>' +
+                        a.name +
+                        " <b>" +
+                        new Intl.NumberFormat("vi-VN", {
+                          maximumFractionDigits: 1,
+                        }).format((100 * a.value) / total) +
+                        "%</b></div>",
+                    )
+                    .join("") +
+                  "</div></div>",
+              );
+            })
+            .join("") || empty()
+        );
+      }
+      function buckets(filter) {
+        const result = [];
+        let start = filter.from;
+        while (start <= filter.to) {
+          const date = new Date(start + "T00:00:00Z");
+          if (filter.mode === "year") {
+            date.setUTCMonth(date.getUTCMonth() + 1, 0);
+          } else {
+            date.setUTCDate(date.getUTCDate() + 6);
+          }
+          const end = date.toISOString().slice(0, 10);
+          result.push(end > filter.to ? filter.to : end);
+          date.setUTCDate(date.getUTCDate() + 1);
+          start = date.toISOString().slice(0, 10);
+        }
+        return result;
+      }
+      function draw(canvas, labels, values, bar) {
+        const w = Math.max(220, canvas.clientWidth),
+          h = 205,
+          dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const l = bar ? 35 : 76,
+          r = w - 14,
+          t = 13,
+          b = h - 34,
+          low = Math.min(0, ...values),
+          high = Math.max(bar ? 1 : 100, ...values);
+        const y = (v) => b - ((v - low) / (high - low)) * (b - t),
+          x = (i) =>
+            labels.length === 1
+              ? (l + r) / 2
+              : l + ((r - l) * i) / (labels.length - 1);
+        ctx.font = "11px Segoe UI";
+        ctx.fillStyle = "#53647a";
+        const axis = (v) =>
+          bar
+            ? String(v)
+            : new Intl.NumberFormat("vi-VN", {
+                notation: "compact",
+                maximumFractionDigits: 1,
+              }).format(v);
+        const ticks = bar ? Math.min(4, high) : 4;
+        for (let i = 0; i <= ticks; i++) {
+          const value = bar
+              ? Math.round((high * i) / ticks)
+              : low + ((high - low) * i) / ticks,
+            py = y(value);
+          ctx.beginPath();
+          ctx.strokeStyle = "#e5eaf3";
+          ctx.moveTo(l, py);
+          ctx.lineTo(r, py);
+          ctx.stroke();
+          ctx.fillText(axis(value), 3, py + 4);
+        }
+        if (bar)
+          values.forEach((v, i) => {
+            const width = Math.min(32, ((r - l) / labels.length) * 0.58),
+              px = l + ((r - l) * (i + 0.5)) / labels.length;
+            ctx.fillStyle = "#4669ed";
+            ctx.fillRect(px - width / 2, y(v), width, b - y(v));
+          });
+        else {
+          values.forEach((v, i) => {
+            if (!i) return;
+            ctx.beginPath();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle =
+              v > values[i - 1]
+                ? "#13916d"
+                : v < values[i - 1]
+                  ? "#d74356"
+                  : "#6480b6";
+            ctx.moveTo(x(i - 1), y(values[i - 1]));
+            ctx.lineTo(x(i), y(v));
+            ctx.stroke();
+          });
+          values.forEach((v, i) => {
+            ctx.beginPath();
+            ctx.fillStyle = "#3158dc";
+            ctx.arc(x(i), y(v), values.length > 18 ? 2 : 3, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        ctx.fillStyle = "#53647a";
+        ctx.textAlign = "center";
+        const skip = Math.max(
+          1,
+          Math.ceil(labels.length / Math.max(3, Math.floor((r - l) / 52))),
+        );
+        labels.forEach((label, i) => {
+          if (i % skip === 0)
+            ctx.fillText(
+              label,
+              bar
+                ? l + ((r - l) * (i + 0.5)) / labels.length
+                : Math.min(x(i), w - 21),
+              b + 18,
+            );
+        });
+      }
+      function chartMarkup(id) {
+        const control =
+          id === "trend"
+            ? "<small>Số dư cuối mốc</small>"
+            : "<small>Số lượt chuyển trong phạm vi lọc</small>";
+        return (
+          control +
+          (currencies(filters[id])
+            .map((cc) =>
+              group(
+                cc,
+                '<canvas class="chart" data-chart="' +
+                  id +
+                  '" data-cc="' +
+                  cc +
+                  '" role="img"></canvas>',
+              ),
+            )
+            .join("") || empty()) +
+          (id === "trend"
+            ? '<div class="legend"><span><i class="dot" style="background:#13916d"></i>Tăng</span><span><i class="dot" style="background:#d74356"></i>Giảm</span></div>'
+            : "")
+        );
+      }
+      function renderCharts(root = document) {
+        root.querySelectorAll("canvas[data-chart]").forEach((c) => {
+          const filter = filters[c.dataset.chart],
+            dates = buckets(filter);
+          const labels = dates.map((d) =>
+            filter.mode === "year"
+              ? d.slice(5, 7) + "/" + d.slice(0, 4)
+              : dayText(d).slice(0, 5),
+          );
+          const cc = c.dataset.cc,
+            bar = c.dataset.chart === "volume";
+          let previous = "";
+          const values = dates.map((d) => {
+            if (!bar)
+              return sum(
+                selected(filter).filter((a) => a.cc === cc),
+                (a) => balance(a, d),
+              );
+            const count = scopedTransfers(filter).filter(
+              (t) => t.cc === cc && t.day > previous && t.day <= d,
+            ).length;
+            previous = d;
+            return count;
+          });
+          c.setAttribute(
+            "aria-label",
+            labels
+              .map(
+                (label, i) =>
+                  label +
+                  ": " +
+                  (bar ? values[i] + " giao dịch" : money(values[i], cc)),
+              )
+              .join(", "),
+          );
+          draw(c, labels, values, bar);
+        });
+      }
+      function gridTable(id) {
+        const filter = filters[id];
+        const internal = id === "transfers";
+        const list = (
+          internal ? scopedTransfers(filter) : scopedRows(filter)
+        ).sort(
+          (a, b) => b.day.localeCompare(a.day) || b.key.localeCompare(a.key),
+        );
+        if (!list.length) return empty();
+        const total = Math.ceil(list.length / pageSize);
+        filter.page = Math.min(filter.page, total - 1);
+        const headers = internal
+          ? ["Ngày", "Tài khoản gửi", "Tài khoản nhận", "Số tiền", "Chi tiết"]
+          : [
+              "Ngày",
+              "Nội dung",
+              "Tài khoản",
+              "Số tiền",
+              "Đối soát",
+              "Chi tiết",
+            ];
+        const tableRows = list
+          .slice(filter.page * pageSize, (filter.page + 1) * pageSize)
+          .map((r) => {
+            const detail =
+              '<button data-detail="' +
+              r.key +
+              '" aria-label="Xem chi tiết ' +
+              r.key +
+              '">Xem</button>';
+            const values = internal
+              ? [
+                  dayText(r.day),
+                  account(r.from).name,
+                  account(r.to).name,
+                  money(r.amount, r.cc),
+                  detail,
+                ]
+              : [
+                  dayText(r.day),
+                  escapeHtml(r.memo),
+                  account(r.id).name,
+                  '<span class="' +
+                    (r.amount < 0 ? "red-text" : "green-text") +
+                    '">' +
+                    (r.amount > 0 ? "+" : "") +
+                    money(r.amount, account(r.id).cc) +
+                    "</span>",
+                  '<span class="tag ' +
+                    (r.status === "Đã khớp" ? "ok" : "warn") +
+                    '">' +
+                    r.status +
+                    "</span>",
+                  detail,
+                ];
+            return (
+              "<tr>" +
+              values
+                .map(
+                  (v, i) =>
+                    '<td data-label="' +
+                    headers[i] +
+                    '" class="' +
+                    (i === 3 ? "num" : "") +
+                    '">' +
+                    v +
+                    "</td>",
+                )
+                .join("") +
+              "</tr>"
+            );
+          });
+        return (
+          '<div class="table-wrap"><table class="mobile"><thead><tr>' +
+          headers
+            .map(
+              (h, i) =>
+                '<th scope="col" class="' +
+                (i === 3 ? "num" : "") +
+                '">' +
+                h +
+                "</th>",
+            )
+            .join("") +
+          "</tr></thead><tbody>" +
+          tableRows.join("") +
+          "</tbody></table></div>" +
+          '<div class="paging"><small>' +
+          list.length +
+          " giao dịch · Trang " +
+          (filter.page + 1) +
+          "/" +
+          total +
+          '</small><div class="buttons"><button data-page="' +
+          id +
+          '" data-delta="-1" ' +
+          (filter.page === 0 ? "disabled" : "") +
+          '>Trước</button><button data-page="' +
+          id +
+          '" data-delta="1" ' +
+          (filter.page + 1 === total ? "disabled" : "") +
+          ">Sau</button></div></div>"
+        );
+      }
+      function filterMarkup(id) {
+        const filter = filters[id];
+        if (!filter) return "";
+        const date = (name, label, value) =>
+          '<div class="filter"><label for="' +
+          id +
+          "-" +
+          name +
+          '">' +
+          label +
+          '</label><input id="' +
+          id +
+          "-" +
+          name +
+          '" name="' +
+          name +
+          '" value="' +
+          dayText(value) +
+          '" placeholder="dd/MM/yyyy" size="10" maxlength="10"></div>';
+        return (
+          '<form class="filters module-filter" data-filter="' +
+          id +
+          '" aria-label="Bộ lọc ' +
+          defs.find((d) => d[0] === id)[1] +
+          '">' +
+          date("from", "Từ ngày", filter.from) +
+          date("to", "Đến ngày", filter.to) +
+          '<details class="account-menu"><summary>' +
+          filter.ids.length +
+          "/" +
+          accounts.length +
+          ' tài khoản ▾</summary><div class="popup">' +
+          accounts
+            .map(
+              (a) =>
+                '<label><input type="checkbox" name="account" value="' +
+                a.id +
+                '" ' +
+                (filter.ids.includes(a.id) ? "checked" : "") +
+                "> " +
+                a.name +
+                "</label>",
+            )
+            .join("") +
+          "</div></details>" +
+          (id === "trend"
+            ? '<select name="mode" aria-label="Chế độ thời gian"><option value="month">Theo tháng</option><option value="year" ' +
+              (filter.mode === "year" ? "selected" : "") +
+              ">Theo năm</option></select>"
+            : "") +
+          '<button>Áp dụng</button><div class="error" role="alert" hidden></div></form>'
+        );
+      }
+      const builders = {
+        overview,
+        accounts: accountCards,
+        allocation,
+        trend: () => chartMarkup("trend"),
+        recent: () => gridTable("recent"),
+        volume: () => chartMarkup("volume"),
+        transfers: () => gridTable("transfers"),
+      };
+      function loadModule(id, delay = 0) {
+        const panel = $(id),
+          content = panel.lastElementChild;
+        const request = {};
+        moduleLoads.set(panel, request);
+        content.setAttribute("aria-busy", "true");
+        content.innerHTML = '<div class="loading">Đang tải…</div>';
+        const load = () => {
+          if (!panel.isConnected || moduleLoads.get(panel) !== request) return;
+          content.innerHTML = builders[id]();
+          content.setAttribute("aria-busy", "false");
+          renderCharts(panel);
+        };
+        if (delay) setTimeout(load, delay);
+        else load();
+      }
+      function render(sync = false) {
+        $("snapshot").textContent =
+          "Số dư tại " +
+          dayText(balanceDate) +
+          " · Thống kê chung tháng 06/2026";
+        const visible = prefs.filter((p) => p.visible);
+        $("modules").innerHTML =
+          visible
+            .map(
+              (p) =>
+                '<section class="panel" id="' +
+                p.id +
+                '" style="--span:' +
+                p.span +
+                '"><div class="panel-head"><div class="panel-title"><button class="drag" draggable="true" data-drag="' +
+                p.id +
+                '" aria-pressed="false" aria-label="Di chuyển ' +
+                p.title +
+                '" title="Kéo thả hoặc chọn hai module">⠿</button><h2>' +
+                p.title +
+                '</h2></div><div class="buttons"><details><summary aria-label="Tùy chỉnh ' +
+                p.title +
+                '">⋯</summary><div class="popup">' +
+                [
+                  ["up", "Đưa lên"],
+                  ["down", "Đưa xuống"],
+                  [
+                    "size",
+                    p.span === 12 ? "Hiển thị nửa hàng" : "Hiển thị toàn hàng",
+                  ],
+                  ["hide", "Ẩn module"],
+                ]
+                  .map(
+                    (x) =>
+                      '<button data-module="' +
+                      p.id +
+                      '" data-action="' +
+                      x[0] +
+                      '">' +
+                      x[1] +
+                      "</button>",
+                  )
+                  .join("") +
+                "</div></details></div></div>" +
+                filterMarkup(p.id) +
+                "<div></div></section>",
+            )
+            .join("") ||
+          '<section class="panel">' +
+            empty("Mọi module đang ẩn. Mở Cấu hình để hiển thị lại.") +
+            "</section>";
+        visible.forEach((p, i) => loadModule(p.id, sync ? 0 : 160 + i * 65));
+      }
+      function applyFilters(form) {
+        const data = new FormData(form),
+          id = form.dataset.filter,
+          from = parseDay(data.get("from")),
+          to = parseDay(data.get("to"));
+        const e = form.querySelector(".error");
+        if (
+          !from ||
+          !to ||
+          from > to ||
+          from < "2026-01-01" ||
+          to > balanceDate
+        ) {
+          e.hidden = false;
+          e.textContent =
+            "Chọn khoảng hợp lệ từ 01/01/2026 đến 30/06/2026, định dạng dd/MM/yyyy.";
+          return;
+        }
+        e.hidden = true;
+        filters[id] = {
+          from,
+          to,
+          ids: data.getAll("account"),
+          mode: data.get("mode") || "month",
+          page: 0,
+        };
+        form.querySelector("details").open = false;
+        loadModule(id, 180);
+      }
+      function showDetail(key) {
+        const r = rows.find((x) => x.key === key),
+          t = transfers.find((x) => x.key === key);
+        if (!r && !t) return;
+        const title = r ? r.memo : "Chuyển tiền nội bộ";
+        const summary = r
+          ? account(r.id).name
+          : account(t.from).name + " → " + account(t.to).name;
+        $("detail-body").innerHTML =
+          "<p><strong>" +
+          escapeHtml(title) +
+          "</strong></p><p>" +
+          key +
+          " · " +
+          dayText((r || t).day) +
+          "</p><p>" +
+          summary +
+          "</p><p><strong>" +
+          money((r || t).amount, r ? account(r.id).cc : t.cc) +
+          '</strong></p><p>Đối soát <span class="tag">' +
+          (r ? r.status : "Đã ghép hai đầu") +
+          "</span></p>" +
+          (r && r.pair ? "<p>Tham chiếu nội bộ " + r.pair + "</p>" : "");
+        $("detail").showModal();
+      }
+      function showSettings() {
+        $("settings-list").innerHTML = prefs
+          .map(
+            (p) =>
+              '<label><input type="checkbox" value="' +
+              p.id +
+              '" ' +
+              (p.visible ? "checked" : "") +
+              "> " +
+              p.title +
+              "</label>",
+          )
+          .join("");
+        if (!$("settings").open) $("settings").showModal();
+      }
+      $("settings-open").onclick = showSettings;
+      $("settings-list").onchange = (e) => {
+        const p = prefs.find((x) => x.id === e.target.value);
+        p.visible = e.target.checked;
+        save();
+        render();
+      };
+      $("reset").onclick = () => {
+        prefs = defaults();
+        save();
+        render();
+        showSettings();
+      };
+      $("modules").onsubmit = (e) => {
+        if (e.target.matches("[data-filter]")) {
+          e.preventDefault();
+          applyFilters(e.target);
+        }
+      };
+      $("modules").onchange = (e) => {
+        const form = e.target.closest("[data-filter]");
+        if (!form) return;
+        if (e.target.name === "account")
+          form.querySelector("summary").textContent =
+            form.querySelectorAll('input[name="account"]:checked').length +
+            "/" +
+            accounts.length +
+            " tài khoản ▾";
+        if (e.target.name === "mode") {
+          const end = parseDay(form.elements.to.value);
+          if (end)
+            form.elements.from.value =
+              "01/" +
+              (e.target.value === "year" ? "01" : end.slice(5, 7)) +
+              "/" +
+              end.slice(0, 4);
+        }
+      };
+      function clearMove() {
+        for (const p of $("modules").querySelectorAll(".dragging,.drop-target"))
+          p.classList.remove("dragging", "drop-target");
+        for (const b of $("modules").querySelectorAll(
+          '.drag[aria-pressed="true"]',
+        ))
+          b.setAttribute("aria-pressed", "false");
+        draggedId = "";
+        moveId = "";
+      }
+      function moveModule(from, to) {
+        if (from === to) return;
+        const source = prefs.findIndex((p) => p.id === from),
+          target = prefs.findIndex((p) => p.id === to);
+        if (source < 0 || target < 0) return;
+        const [item] = prefs.splice(source, 1);
+        prefs.splice(target, 0, item);
+        $(to)[source < target ? "after" : "before"]($(from));
+        save();
+        renderCharts();
+        message("Đã di chuyển " + item.title);
+      }
+      $("modules").ondragstart = (e) => {
+        const b = e.target.closest("[data-drag]");
+        if (!b) return;
+        clearMove();
+        draggedId = b.dataset.drag;
+        e.dataTransfer.setData("text/plain", draggedId);
+        e.dataTransfer.effectAllowed = "move";
+        $(draggedId).classList.add("dragging");
+      };
+      $("modules").ondragover = (e) => {
+        const panel = e.target.closest(".panel[id]");
+        if (!draggedId || !panel || panel.id === draggedId) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        $("modules")
+          .querySelector(".drop-target")
+          ?.classList.remove("drop-target");
+        panel.classList.add("drop-target");
+      };
+      $("modules").ondrop = (e) => {
+        const panel = e.target.closest(".panel[id]");
+        if (!draggedId || !panel) return;
+        e.preventDefault();
+        moveModule(draggedId, panel.id);
+        clearMove();
+      };
+      $("modules").ondragend = clearMove;
+      $("modules").onkeydown = (e) => {
+        if (e.key === "Escape") clearMove();
+      };
+      $("modules").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.drag) {
+          const target = b.dataset.drag;
+          if (moveId) {
+            const source = moveId;
+            clearMove();
+            moveModule(source, target);
+            $(source).querySelector(".drag").focus();
+          } else {
+            moveId = target;
+            b.setAttribute("aria-pressed", "true");
+            message("Chọn nút Di chuyển của module đích.");
+          }
+        }
+        if (b.dataset.module) change(b.dataset.module, b.dataset.action);
+        if (b.dataset.detail) showDetail(b.dataset.detail);
+        if (b.dataset.page) {
+          filters[b.dataset.page].page += +b.dataset.delta;
+          $(b.dataset.page).lastElementChild.innerHTML = gridTable(
+            b.dataset.page,
+          );
+        }
+      };
+      $("insert").onclick = () => {
+        const form = $("entry-form");
+        form.reset();
+        form.elements.account.innerHTML = accounts
+          .map(
+            (a) =>
+              '<option value="' +
+              a.id +
+              '">' +
+              a.name +
+              " · " +
+              a.cc +
+              "</option>",
+          )
+          .join("");
+        form.elements.day.value = dayText(balanceDate);
+        $("entry-error").textContent = "";
+        $("entry").showModal();
+      };
+      $("entry-form").onsubmit = (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target),
+          a = account(f.get("account")),
+          day = parseDay(f.get("day")),
+          n = Number(f.get("amount")),
+          memo = f.get("memo").trim();
+        if (
+          !day ||
+          day < "2026-01-01" ||
+          day > balanceDate ||
+          !memo ||
+          n <= 0 ||
+          !Number.isFinite(n) ||
+          !Number.isInteger(n)
+        ) {
+          $("entry-error").textContent =
+            "Kiểm tra ngày, nội dung và số tiền. VND dùng số nguyên.";
+          return;
+        }
+        const signed = n * (f.get("direction") === "out" ? -1 : 1);
+        add(day, a.id, signed, memo, "Chờ đối soát");
+        $("entry").close();
+        for (const id of [
+          "overview",
+          "accounts",
+          "allocation",
+          "trend",
+          "recent",
+        ])
+          if ($(id)) loadModule(id);
+        message("Đã lưu giao dịch mẫu · Chờ đối soát");
+      };
+      document
+        .querySelectorAll("[data-close]")
+        .forEach((b) => (b.onclick = () => b.closest("dialog").close()));
+      const narrow = matchMedia("(max-width:740px)");
+      const nav = $("toggle-nav");
+      function navState() {
+        nav.setAttribute(
+          "aria-expanded",
+          String(
+            narrow.matches
+              ? document.body.classList.contains("nav-open")
+              : !document.body.classList.contains("collapsed"),
+          ),
+        );
+      }
+      nav.onclick = () => {
+        document.body.classList.toggle(
+          narrow.matches ? "nav-open" : "collapsed",
+        );
+        navState();
+      };
+      function closeNav() {
+        document.body.classList.remove("nav-open");
+        navState();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          document.body.classList.contains("nav-open")
+        ) {
+          closeNav();
+          nav.focus();
+        }
+      });
+      $("rail")
+        .querySelectorAll("a")
+        .forEach(
+          (a) =>
+            (a.onclick = () => {
+              const panel = prefs.find((p) => "#" + p.id === a.hash);
+              if (panel && !panel.visible) {
+                panel.visible = true;
+                save();
+                render();
+              }
+              closeNav();
+            }),
+        );
+      $("signout").onclick = () => {
+        document.querySelector(".who").open = false;
+        message("Prototype sử dụng phiên Chủ hệ thống mô phỏng.");
+      };
+      narrow.addEventListener("change", closeNav);
+      window.addEventListener("resize", () => renderCharts());
+      navState();
+      render();
+    </script>
+  </body>
+</html>

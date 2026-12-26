@@ -1,0 +1,33 @@
+# Danh mục màn hình FinManager
+
+Mỗi đặc tả màn hình có mục **Chức năng** và mã truy vết yêu cầu. Các màn hình công nợ đang chờ phân tích chuyên sâu.
+
+- [Tài liệu yêu cầu](../YEU-CAU-FINMANAGER.md)
+- [Layout dùng chung](LAYOUT-DUNG-CHUNG.md)
+
+| Màn hình | Yêu cầu | Phạm vi |
+|---|---|---|
+| [MH-01 Dashboard](man-hinh/MH-01-dashboard.md) | FR-17 | MVP |
+| [MH-02 Quản lý tài khoản](man-hinh/MH-02-tai-khoan.md) | FR-01, FR-13 | MVP |
+| [MH-03 Tra cứu số dư và mốc xác nhận](man-hinh/MH-03-so-du.md) | FR-02, FR-03 | MVP |
+| [MH-04 Tra cứu giao dịch và nguồn gốc](man-hinh/MH-04-giao-dich.md) | FR-05, FR-06 | MVP |
+| [MH-05 Phân loại giao dịch và quy tắc gợi ý](man-hinh/MH-05-phan-loai.md) | FR-05 | MVP |
+| [MH-06 Nhập sao kê và Excel](man-hinh/MH-06-nhap-sao-ke.md) | FR-06, FR-07 | MVP |
+| [MH-07 Thu nhận thông báo ngân hàng và API QR](man-hinh/MH-07-nguon-tich-hop.md) | FR-06, FR-07 | Sau khi xác định nguồn |
+| [MH-08 Ghép bản ghi nguồn và xử lý nghi trùng](man-hinh/MH-08-chong-trung.md) | FR-06, FR-07 | MVP |
+| [MH-09 Đối chiếu chuyển tiền nội bộ](man-hinh/MH-09-chuyen-noi-bo.md) | FR-08, FR-09 | MVP |
+| [MH-10 Đối soát theo tài khoản và kỳ](man-hinh/MH-10-doi-soat.md) | FR-07, FR-16 | MVP |
+| [MH-11 Duyệt hai cấp, chốt và mở lại kỳ](man-hinh/MH-11-chot-ky.md) | FR-16 | MVP |
+| [MH-12 Báo cáo dòng tiền và xuất dữ liệu](man-hinh/MH-12-bao-cao.md) | FR-02, FR-04, FR-09, FR-14 | MVP |
+| [MH-13 Đồng bộ công nợ từ API](man-hinh/MH-13-dong-bo-cong-no.md) | FR-10 | Chờ phân tích chuyên sâu |
+| [MH-14 Tra cứu công nợ khách hàng](man-hinh/MH-14-cong-no.md) | FR-11, FR-14 | Chờ phân tích chuyên sâu |
+| [MH-15 Đối chiếu khoản thu với công nợ](man-hinh/MH-15-doi-chieu-cong-no.md) | FR-12 | Chờ phân tích chuyên sâu |
+| [MH-16 Quản lý nhân viên, vai trò và phạm vi](man-hinh/MH-16-phan-quyen.md) | FR-13, FR-14 | MVP |
+| [MH-17 Tra cứu nhật ký nghiệp vụ](man-hinh/MH-17-nhat-ky.md) | FR-15, FR-16 | MVP |
+| [MH-18 Chi tiết giao dịch](man-hinh/MH-18-chi-tiet-giao-dich.md) | FR-05, FR-06 | MVP |
+| [MH-19 Quy tắc phân loại](man-hinh/MH-19-quy-tac-phan-loai.md) | FR-05 | MVP |
+| [MH-20 Chi tiết lô nhập](man-hinh/MH-20-chi-tiet-lo-nhap.md) | FR-06, FR-07 | MVP |
+| [MH-21 Chi tiết kỳ đối soát](man-hinh/MH-21-chi-tiet-ky-doi-soat.md) | FR-07, FR-16 | MVP |
+| [MH-22 Chi tiết công nợ khách hàng](man-hinh/MH-22-chi-tiet-cong-no.md) | FR-11, FR-14 | Chờ phân tích chuyên sâu |
+| [MH-23 Thiết lập quyền nhân viên](man-hinh/MH-23-quyen-nhan-vien.md) | FR-13, FR-14 | MVP |
+| [MH-24 Quản lý khách hàng](man-hinh/MH-24-quan-ly-khach-hang.md) | FR-18, FR-13, FR-14 | Nghiệp vụ chính đã chốt |
