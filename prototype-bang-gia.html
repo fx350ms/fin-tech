@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinManager · Bảng giá đổi tệ</title>
+<style>
+:root{--nav:#111e33;--ink:#14243a;--muted:#53647a;--line:#dfe6f0;--bg:#f2f5fa;--blue:#234fe4;--red:#b72f45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:#fff;padding:8px 11px;min-height:37px}
+button,select{cursor:pointer}button:hover,.btn:hover{border-color:var(--blue);color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #4169ff;outline-offset:2px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:37px;border:1px solid var(--line);border-radius:7px;background:white;padding:8px 11px;color:var(--ink);text-decoration:none!important}
+.primary,.primary:hover{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#193ab4}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-.65px;line-height:1.2}h2{font-size:17px}small,.muted{color:var(--muted)}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}.rail{padding:23px 15px;background:var(--nav);color:#d3dded;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;font-size:20px;font-weight:750;color:#fff}.logo{display:grid;place-items:center;width:34px;height:34px;background:#3158ee;border-radius:9px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#9cafcb;margin:20px 9px 6px}.rail a{display:block;color:#d3dded;padding:9px 11px;border-radius:7px}.rail a[aria-current]{background:#2c4cc4;color:white}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:11px 24px;background:white;border-bottom:1px solid var(--line)}
+.top strong{flex:1}.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e8efff;color:#2349c1;font-weight:700}
+main{max-width:1480px;margin:auto;padding:24px 25px 36px}.crumb{margin-bottom:11px;color:var(--muted)}
+.heading,.actions,.filters,.section-head,.paging{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.heading,.section-head,.paging{justify-content:space-between}.heading{margin-bottom:17px}.heading p{margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.section-head{margin-bottom:10px}
+.filters{margin:10px 0 13px}.filters label,.field{display:grid;gap:4px}.filters button{align-self:end}.field{margin:0 0 10px}.field input,.field select{width:100%}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px}.form-actions{justify-content:flex-end;margin-top:12px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 10px;border-bottom:1px solid #eaf0f6;text-align:left}th{background:#f5f7fb;color:#43536b;font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.paging{margin-top:11px}.empty{padding:24px;text-align:center;color:var(--muted)}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#eaf0ff;color:#2649bc;font-size:12px}.tag.ok{background:#e5f5ee;color:#08785a}.tag.warn{background:#fff1dc;color:#834600}
+.error{color:var(--red);margin-top:5px}.error:empty{display:none}.selected{background:#f5f8ff}
+input[type=checkbox]{min-height:auto;width:16px;height:16px;accent-color:var(--blue)}
+.selection{padding:9px 11px;background:#eef3ff;border-radius:8px;margin-bottom:10px}
+dialog{width:720px;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:18px;box-shadow:0 20px 65px #101c383a}dialog::backdrop{background:#101c386f}dialog h2{margin-bottom:10px}
+.toast{position:fixed;z-index:6;bottom:18px;right:18px;background:#132238;color:white;padding:9px 12px;border-radius:8px}.toast:empty{display:none}
+.collapsed .shell{grid-template-columns:0 minmax(0,1fr)}.collapsed .rail{visibility:hidden;padding:0}
+.workspace{display:grid;grid-template-columns:minmax(175px,.8fr) minmax(0,3fr) minmax(255px,1.15fr);gap:14px;align-items:start}
+.workspace>div,.workspace>section{min-width:0}.workspace .card{padding:13px}
+.side-form{display:grid;gap:8px;margin:9px 0}.side-form .field{margin:0}.side-form input{width:100%;min-width:0}
+.price-list{display:grid;gap:6px;margin-top:10px}.price-item{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);overflow-wrap:anywhere}
+.price-item:hover,.price-item[aria-current]{border-color:#91a8fa;background:#edf2ff;text-decoration:none}.price-item strong,.price-item small{display:block}
+.compact-btn{padding:4px 8px;min-height:31px}.customer-list{display:grid;gap:6px}.customer-item{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.customer-item input{margin:3px 0}.customer-item small,.customer-item strong{display:block}.customer-item .tag{margin-top:3px}
+.customer-tools{margin:10px 0}.selection .primary{width:100%}.stack-title{gap:6px}.workspace th,.workspace td{padding:7px 8px}
+.workspace .price-grid{width:100%}.workspace .price-grid td,.workspace .price-grid th{padding:5px 4px}
+.price-grid input{width:100%;min-width:65px;min-height:31px;padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.price-grid tr[data-dirty] input{background:#f2f6ff}.price-grid tr[aria-invalid=true] input{border-color:#d8939d}
+.price-grid .row-message{white-space:normal;color:var(--red);padding:3px 6px 8px}
+@media(max-width:1080px){.workspace{grid-template-columns:minmax(160px,1fr) minmax(0,3.2fr)}#assign-panel{grid-column:2}}
+@media(max-width:730px){.workspace{grid-template-columns:minmax(0,1fr);gap:0}#assign-panel{grid-column:auto}}
+@media(max-width:730px){.shell,.collapsed .shell{display:block}.rail,.collapsed .rail{display:none}.nav-open .rail{display:block;visibility:visible;position:fixed;z-index:5;inset:0 auto 0 0;width:224px;padding:23px 15px;box-shadow:0 0 0 100vmax #101c386f}.top{padding:9px 11px}main{padding:15px 11px}.card{padding:12px}.form-grid{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+</head>
+<body class="collapsed">
+<div class="shell">
+ <aside class="rail" id="rail" aria-label="Điều hướng">
+  <div class="brand"><span class="logo" aria-hidden="true">F</span>FinManager</div>
+  <div class="nav-label">Tổng quan</div><a href="prototype-dashboard.html">▦ &nbsp; Dashboard</a>
+  <div class="nav-label">Khách hàng</div><a href="prototype-khach-hang.html">≡ &nbsp; Quản lý khách hàng</a>
+  <a href="#bang-gia" aria-current="page">▤ &nbsp; Bảng giá đổi tệ</a>
+ </aside>
+ <div><header class="top"><button id="nav" aria-controls="rail" aria-label="Mở hoặc thu gọn menu">☰</button><strong>FinManager</strong><span class="tag">Dữ liệu mô phỏng</span><span class="avatar" aria-label="Chủ hệ thống">FM</span></header><main id="view"></main></div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const escapeHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key='finmanager-exchange-prices-v1';
+const base='#bang-gia';
+const channels=['Thẻ nhanh','Ali Việt','Wechat','Ali Trung','TTH','1688 DN'];
+const headings=['Từ','Đến',...channels];
+const formatter=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4});
+const normalized=s=>String(s||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/đ/g,'d').trim();
+function seed(){
+ const prices=['Đại lý','Tiêu chuẩn','Đối tác'].map((name,i)=>({
+  id:i+1,code:['DL','TC','DT'][i],name,rows:[0,1000].map((start,j)=>({id:i*2+j+1,start,end:j===0?1000:5000,rates:channels.map((_,k)=>3500+i*25+j*15+k*10)}))
+ }));
+ const names=['Nguyễn Minh Anh','Trần Hoàng Long','Công ty An Phát','Lê Thu Hà','Phạm Quang Huy','Công ty Đại Nam','Vũ Ngọc Linh','Đỗ Thanh Tùng','Công ty Minh Phú','Ngô Bảo Châu','Bùi Hải Nam','Công ty Sao Việt'];
+ const customers=names.map((name,i)=>({id:i+1,code:'KH'+String(i+1).padStart(3,'0'),name,price:i%4===3?null:i%3+1}));
+ return {prices,customers,assignments:[],nextPrice:4,nextRow:7};
+}
+let db=seed();
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.prices&&saved?.customers&&saved?.assignments)db=saved}catch{}
+const price=id=>db.prices.find(p=>p.id===id);
+const priceLabel=id=>{const p=price(id);return p?p.code+' · '+p.name:'Chưa gán'};
+const priceLink=(id,assign=false)=>base+'/'+id+(assign?'/gan':'');
+const listState={q:''};
+const assignmentStates=new Map();
+let route={kind:'list'},infoDirty=false,timer;
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{}}
+function notify(message){$('toast').textContent=message;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2700)}
+function options(values,current){return values.map(([value,label])=>'<option value="'+escapeHtml(value)+'" '+(String(current)===String(value)?'selected':'')+'>'+escapeHtml(label)+'</option>').join('')}
+function table(headers,body){
+ if(!body.length)return '<p class="empty">Không có dữ liệu phù hợp.</p>';
+ return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>';
+}
+const tr=(cells,css='')=>'<tr class="'+css+'">'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function heading(title,actions='',context=''){
+ return '<div class="heading"><div><h1>'+escapeHtml(title)+'</h1>'+(context?'<p class="muted">'+escapeHtml(context)+'</p>':'')+'</div><div class="actions">'+actions+'</div></div>';
+}
+function readRoute(){
+ const parts=location.hash.slice(1).split('/');
+ const p=price(Number(parts[1]));
+ if(parts[0]!=='bang-gia'||!parts[1])route=db.prices.length?{kind:'edit',p:db.prices[0]}:{kind:'new'};
+ else if(parts[1]==='tao')route={kind:'new'};
+ else if(p)route={kind:'edit',p};
+ else route={kind:'missing'};
+ infoDirty=false;render();window.scrollTo(0,0);
+ if(parts[2]==='gan'&&p)$('assign-panel').scrollIntoView({block:'nearest'});
+}
+function render(){
+ const {kind,p}=route;
+ $('view').innerHTML=heading('Quản lý bảng giá đổi tệ','','Cấu hình khoảng giá và gán bảng giá cho khách hàng')+
+ '<div class="workspace"><section class="card" aria-labelledby="price-list-title"><div class="section-head stack-title"><h2 id="price-list-title">Bảng giá</h2><a class="btn primary compact-btn" href="'+base+'/tao">＋ Thêm mới</a></div>'+
+ '<form id="list-filter" class="side-form"><label class="field">Tìm bảng giá<input name="q" value="'+escapeHtml(listState.q)+'" placeholder="Mã hoặc tên"></label></form><div id="price-list" class="price-list">'+listView()+'</div></section>'+
+ '<div>'+(kind==='missing'?'<section class="card"><p class="empty">Bảng giá không tồn tại. Chọn bảng khác từ danh sách.</p></section>':editView(p))+'</div>'+
+ '<section id="assign-panel" class="card">'+(p?assignView(p):'<h2>Khách hàng áp dụng</h2><p class="empty">Lưu bảng giá để chọn khách hàng.</p>')+'</section></div>';
+}
+function listView(){
+ const rows=db.prices.filter(p=>normalized(p.code+' '+p.name).includes(normalized(listState.q)));
+ return rows.map(p=>'<a class="price-item" href="'+priceLink(p.id)+'" '+(p.id===route.p?.id?'aria-current="true"':'')+'><strong>'+escapeHtml(p.name)+'</strong><small>'+escapeHtml(p.code)+' · '+p.rows.length+' dòng · '+db.customers.filter(c=>c.price===p.id).length+' khách</small></a>').join('')||
+ '<p class="empty">Không tìm thấy bảng giá.</p>';
+}
+function editView(p){
+ return '<section class="card"><div class="section-head"><div><h2>'+(p?'Thông tin bảng giá':'Tạo bảng giá')+'</h2><small id="price-context">'+(p?escapeHtml(p.code+' · '+p.name):'')+'</small></div></div><form id="price-form" novalidate><div class="form-grid">'+
+ '<label class="field">Mã bảng giá<input name="code" maxlength="24" value="'+escapeHtml(p?.code)+'" required><span class="error" id="code-error" role="alert"></span></label>'+
+ '<label class="field">Tên bảng giá<input name="name" maxlength="100" value="'+escapeHtml(p?.name)+'" required><span class="error" id="name-error" role="alert"></span></label></div>'+
+ '<div class="actions"><button class="primary">Lưu thông tin</button></div></form></section>'+
+ (p?'<section id="row-section" class="card">'+rowsView(p)+'</section>':'');
+}
+function rowsView(p){
+ const rows=p.rows.slice().sort((a,b)=>a.start-b.start);
+ return '<div class="section-head"><div><h2>Chi tiết bảng giá</h2><small>Lưu khi rời dòng hoặc nhấn Enter. Nhấn Esc để hủy thay đổi.</small></div><button data-action="add-row">＋ Thêm dòng</button></div>'+
+ '<div class="table-wrap"><table class="price-grid"><thead><tr>'+headings.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody id="price-grid-body">'+rows.map(lineMarkup).join('')+'</tbody></table></div>'+
+ '<p class="empty" id="empty-grid" '+(rows.length?'hidden':'')+'>Chưa có dòng giá. Bấm Thêm dòng để nhập.</p>';
+}
+function lineMarkup(row){
+ const fields=row?[row.start,row.end,...row.rates]:headings.map(()=>'');
+ return '<tr data-price-row="'+(row?.id||'')+'">'+headings.map((h,i)=>'<td><input type="text" aria-label="'+h+'" inputmode="decimal" maxlength="18" value="'+escapeHtml(fields[i])+'"></td>').join('')+'</tr>'+
+ '<tr hidden><td colspan="'+headings.length+'" class="row-message" role="alert"></td></tr>';
+}
+function refreshList(){ $('price-list').innerHTML=listView() }
+function refreshAssignment(){ $('assign-panel').innerHTML=assignView(route.p) }
+function addLine(){
+ $('empty-grid').hidden=true;
+ $('price-grid-body').insertAdjacentHTML('beforeend',lineMarkup());
+ const lines=$('price-grid-body').querySelectorAll('[data-price-row]');
+ lines[lines.length-1].querySelector('input').focus();
+}
+function showLineError(line,message=''){
+ const feedback=line.nextElementSibling;
+ feedback.hidden=!message;feedback.firstElementChild.textContent=message;
+ if(message)line.setAttribute('aria-invalid','true');else line.removeAttribute('aria-invalid');
+}
+function cancelLine(line,p){
+ const row=p.rows.find(r=>r.id===Number(line.dataset.priceRow));
+ if(!row){
+  line.nextElementSibling.remove();line.remove();
+  $('empty-grid').hidden=!!$('price-grid-body').children.length;
+  $('row-section').querySelector('[data-action=add-row]').focus();
+  return;
+ }
+ const values=[row.start,row.end,...row.rates];
+ line.querySelectorAll('input').forEach((input,i)=>input.value=values[i]);
+ line.removeAttribute('data-dirty');showLineError(line);
+}
+function saveLine(line,p){
+ if(!line.hasAttribute('data-dirty'))return;
+ const values=Array.from(line.querySelectorAll('input'),input=>input.value.trim());
+ const numeric=values.map(v=>/^\d{1,12}(?:[.,]\d{1,4})?$/.test(v)?Number(v.replace(',','.')):NaN);
+ const [start,end,...rates]=numeric;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end){showLineError(line,'Nhập khoảng hợp lệ. Từ phải nhỏ hơn Đến.');return}
+ const invalid=rates.findIndex(v=>!Number.isFinite(v)||v<=0);
+ if(invalid!==-1){showLineError(line,'Nhập mức giá lớn hơn 0 cho '+channels[invalid]+'.');return}
+ const id=Number(line.dataset.priceRow);
+ const clash=p.rows.find(r=>r.id!==id&&start<r.end&&r.start<end);
+ if(clash){showLineError(line,'Khoảng bị chồng lấn với dòng '+formatter.format(clash.start)+' – '+formatter.format(clash.end)+'.');return}
+ const firstRow=p.rows.length===0;
+ if(id)Object.assign(p.rows.find(r=>r.id===id),{start,end,rates});
+ else{
+  const row={id:db.nextRow++,start,end,rates};
+  p.rows.push(row);line.dataset.priceRow=row.id;
+  refreshList();
+ }
+ line.removeAttribute('data-dirty');showLineError(line);save();
+ if(firstRow){
+  $('assign-panel').querySelector('[data-action=review]').disabled=!assignment(p).selected.size;
+  $('assign-panel').querySelector('[data-needs-row]')?.remove();
+ }
+ notify('Đã lưu dòng giá.');
+}
+function assignment(p){
+ if(!assignmentStates.has(p.id))assignmentStates.set(p.id,{q:'',status:'',price:'',page:0,selected:new Map()});
+ return assignmentStates.get(p.id);
+}
+const status=(c,p)=>c.price===p.id?'this':c.price===null?'none':'other';
+const statusNames={this:'Đã gán bảng này',none:'Chưa gán',other:'Đã gán bảng khác'};
+function candidatePage(p,state){
+ const rows=db.customers.filter(c=>normalized(c.code+' '+c.name).includes(normalized(state.q))&&(!state.status||status(c,p)===state.status)&&(!state.price||String(c.price)===state.price));
+ const pages=Math.max(1,Math.ceil(rows.length/5));
+ state.page=Math.min(pages-1,state.page);
+ return {total:rows.length,pages,rows:rows.slice(state.page*5,(state.page+1)*5)};
+}
+function assignView(p){
+ const f=assignment(p),page=candidatePage(p,f);
+ const selectable=page.rows.filter(c=>status(c,p)!=='this');
+ const all=selectable.length>0&&selectable.every(c=>f.selected.has(c.id));
+ const header='<label class="actions"><input type="checkbox" id="select-page" '+(all?'checked':'')+' '+(!selectable.length?'disabled':'')+'> Chọn khách trên trang</label>';
+ const rows=page.rows.map(c=>{
+  const s=status(c,p),chosen=f.selected.has(c.id);
+  return '<label class="customer-item '+(chosen?'selected':'')+'"><input type="checkbox" data-select="'+c.id+'" aria-label="Chọn '+escapeHtml(c.code)+'" '+(chosen?'checked ':'')+(s==='this'?'disabled':'')+'>'+
+   '<span><strong>'+escapeHtml(c.name)+'</strong><small>'+escapeHtml(c.code)+' · '+escapeHtml(priceLabel(c.price))+'</small><span class="tag '+(s==='this'?'ok':s==='other'?'warn':'')+'">'+statusNames[s]+'</span></span></label>';
+ });
+ return '<h2>Khách hàng áp dụng</h2><small>'+escapeHtml(priceLabel(p.id))+' · '+db.customers.filter(c=>c.price===p.id).length+' khách đang áp dụng</small>'+
+ '<form id="assign-filter" class="side-form"><label class="field">Mã hoặc tên khách<input name="q" value="'+escapeHtml(f.q)+'" placeholder="Tìm khách hàng"></label>'+
+ '<label class="field">Trạng thái gán<select name="status">'+options([['','Tất cả'],...Object.entries(statusNames)],f.status)+'</select></label>'+
+ '<label class="field">Bảng giá hiện tại<select name="price">'+options([['','Tất cả'],['null','Chưa gán'],...db.prices.map(x=>[x.id,priceLabel(x.id)])],f.price)+'</select></label><div class="actions"><button class="compact-btn">Lọc</button><button type="button" class="compact-btn" data-action="clear-filters">Xóa bộ lọc</button></div></form>'+
+ (page.total?'<div class="customer-tools">'+header+'</div><div class="customer-list">'+rows.join('')+'</div><div class="paging"><small>'+page.total+' khách · Trang '+(f.page+1)+'/'+page.pages+'</small><div class="actions"><button class="compact-btn" data-delta="-1" '+(f.page===0?'disabled':'')+'>Trước</button><button class="compact-btn" data-delta="1" '+(f.page+1===page.pages?'disabled':'')+'>Sau</button></div></div>':'<p class="empty">Không tìm thấy khách hàng.</p>')+
+ '<div class="selection actions" style="margin-top:10px"><strong>Đã chọn '+f.selected.size+' khách</strong><button class="compact-btn" data-action="clear-selection" '+(!f.selected.size?'disabled':'')+'>Bỏ chọn</button><button class="primary" data-action="review" '+(!f.selected.size||!p.rows.length?'disabled':'')+'>Xem lại và gán</button>'+(p.rows.length?'':'<small data-needs-row>Cần lưu ít nhất một dòng giá trước khi gán khách.</small>')+'</div>';
+}
+function review(p){
+ const chosen=assignment(p).selected;
+ const dialog=$('dialog');
+ if(!chosen.size){dialog.close();refreshAssignment();return}
+ const customers=db.customers.filter(c=>chosen.has(c.id));
+ $('dialog-title').textContent='Xem lại khách hàng được gán';
+ $('dialog-body').innerHTML='<p><strong>'+escapeHtml(priceLabel(p.id))+'</strong> · '+customers.length+' khách · '+customers.filter(c=>c.price!==null).length+' khách chuyển bảng</p>'+
+ table(['Mã khách','Tên khách','Bảng hiện tại','Bảng đích',''],customers.map(c=>tr([
+  escapeHtml(c.code),escapeHtml(c.name),escapeHtml(priceLabel(c.price)),escapeHtml(priceLabel(p.id)),'<button data-remove="'+c.id+'">Bỏ chọn</button>'
+ ])))+'<p class="error" id="assignment-error" role="alert"></p><div class="actions form-actions"><button data-action="close">Quay lại</button><button class="primary" data-action="confirm">Xác nhận gán</button></div>';
+ if(!dialog.open)dialog.showModal();
+}
+function assignCustomers(p){
+ const f=assignment(p),customers=db.customers.filter(c=>f.selected.has(c.id));
+ const clash=customers.filter(c=>c.price!==f.selected.get(c.id));
+ if(clash.length||!p.rows.length||customers.length!==f.selected.size){
+  $('assignment-error').textContent='Dữ liệu đã thay đổi. Quay lại và chọn lại các khách cần gán.';return;
+ }
+ for(const c of customers){
+  if(c.price===p.id)continue;
+  db.assignments.push({customer:c.id,from:c.price,to:p.id,at:new Date().toISOString(),by:'Chủ hệ thống · demo'});
+  c.price=p.id;
+ }
+ save();f.selected.clear();$('dialog').close();refreshAssignment();refreshList();notify('Đã gán bảng giá cho '+customers.length+' khách.');
+}
+document.addEventListener('submit',e=>{
+ const form=e.target;
+ if(!['list-filter','price-form','assign-filter'].includes(form.id))return;
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(form)),p=route.p;
+ if(form.id==='list-filter'){listState.q=data.q;refreshList();return}
+ if(form.id==='assign-filter'){Object.assign(assignment(p),data,{page:0});refreshAssignment();return}
+ const code=data.code.trim(),name=data.name.trim();
+ $('code-error').textContent=!code?'Nhập mã bảng giá.':db.prices.some(x=>x.id!==p?.id&&normalized(x.code)===normalized(code))?'Mã bảng giá đã tồn tại.':'';
+ $('name-error').textContent=name?'':'Nhập tên bảng giá.';
+ if($('code-error').textContent||$('name-error').textContent)return;
+ infoDirty=false;
+ if(p){Object.assign(p,{code,name});save();$('price-context').textContent=code+' · '+name;refreshList();refreshAssignment()}
+ else{const created={id:db.nextPrice++,code,name,rows:[]};db.prices.push(created);save();location.hash=priceLink(created.id)}
+ notify('Đã lưu thông tin bảng giá.');
+});
+document.addEventListener('input',e=>{
+ if(e.target.closest('#price-form'))infoDirty=true;
+ if(e.target.closest('#list-filter')){listState.q=e.target.value;refreshList()}
+ e.target.closest('[data-price-row]')?.setAttribute('data-dirty','');
+});
+document.addEventListener('focusout',e=>{
+ const line=e.target.closest('[data-price-row]');
+ if(line&&!line.contains(e.relatedTarget))saveLine(line,route.p);
+});
+document.addEventListener('keydown',e=>{
+ const line=e.target.closest('[data-price-row]');
+ if(!line||!['Enter','Escape'].includes(e.key))return;
+ e.preventDefault();
+ if(e.key==='Enter')saveLine(line,route.p);else cancelLine(line,route.p);
+});
+document.addEventListener('change',e=>{
+ if(!route.p)return;
+ const {p}=route,f=assignment(p);
+ const set=(c,on)=>on?f.selected.set(c.id,c.price):f.selected.delete(c.id);
+ if(e.target.id==='select-page'){
+  for(const c of candidatePage(p,f).rows)if(status(c,p)!=='this')set(c,e.target.checked);
+ }else if(e.target.dataset.select){
+  const c=db.customers.find(x=>x.id===Number(e.target.dataset.select));
+  if(!c||status(c,p)==='this')return;
+  set(c,e.target.checked);
+ }else return;
+ const focus=e.target.id?'#'+e.target.id:'[data-select="'+e.target.dataset.select+'"]';
+ refreshAssignment();$('view').querySelector(focus)?.focus();
+});
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a');
+ if(link&&link.getAttribute('href')!==location.hash&&(document.querySelector('[data-price-row][data-dirty]')||infoDirty)&&!confirm('Bỏ thay đổi chưa lưu?')){e.preventDefault();return}
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset,p=route.p;
+ if(d.delta){assignment(p).page+=Number(d.delta);refreshAssignment()}
+ if(d.remove){assignment(p).selected.delete(Number(d.remove));refreshAssignment();review(p)}
+ switch(d.action){
+  case 'add-row':addLine();break;
+  case 'clear-filters':Object.assign(assignment(p),{q:'',status:'',price:'',page:0});refreshAssignment();break;
+  case 'clear-selection':assignment(p).selected.clear();refreshAssignment();break;
+  case 'review':review(p);break;
+  case 'close':$('dialog').close();break;
+  case 'confirm':assignCustomers(p);break;
+ }
+});
+const narrow=matchMedia('(max-width:730px)');
+function syncNav(){$('nav').setAttribute('aria-expanded',String(narrow.matches?document.body.classList.contains('nav-open'):!document.body.classList.contains('collapsed')))}
+function closeNav(){document.body.classList.remove('nav-open');syncNav()}
+$('nav').onclick=()=>{document.body.classList.toggle(narrow.matches?'nav-open':'collapsed');syncNav()};
+$('rail').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav-open')){closeNav();$('nav').focus()}});
+narrow.addEventListener('change',closeNav);
+window.addEventListener('hashchange',readRoute);
+syncNav();readRoute();
+</script>
+</body>
+</html>

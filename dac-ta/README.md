@@ -8,7 +8,7 @@ Mỗi đặc tả màn hình có mục **Chức năng** và mã truy vết yêu 
 | Màn hình | Yêu cầu | Phạm vi |
 |---|---|---|
 | [MH-01 Dashboard](man-hinh/MH-01-dashboard.md) | FR-17 | MVP |
-| [MH-02 Quản lý tài khoản](man-hinh/MH-02-tai-khoan.md) | FR-01, FR-13 | MVP |
+| [MH-02 Quản lý tài khoản](man-hinh/MH-02-tai-khoan.md) | FR-01, FR-02, FR-13, FR-14, FR-20 | MVP |
 | [MH-03 Tra cứu số dư và mốc xác nhận](man-hinh/MH-03-so-du.md) | FR-02, FR-03 | MVP |
 | [MH-04 Tra cứu giao dịch và nguồn gốc](man-hinh/MH-04-giao-dich.md) | FR-05, FR-06 | MVP |
 | [MH-05 Phân loại giao dịch và quy tắc gợi ý](man-hinh/MH-05-phan-loai.md) | FR-05 | MVP |
@@ -31,3 +31,11 @@ Mỗi đặc tả màn hình có mục **Chức năng** và mã truy vết yêu 
 | [MH-22 Chi tiết công nợ khách hàng](man-hinh/MH-22-chi-tiet-cong-no.md) | FR-11, FR-14 | Chờ phân tích chuyên sâu |
 | [MH-23 Thiết lập quyền nhân viên](man-hinh/MH-23-quyen-nhan-vien.md) | FR-13, FR-14 | MVP |
 | [MH-24 Quản lý khách hàng](man-hinh/MH-24-quan-ly-khach-hang.md) | FR-18, FR-13, FR-14 | Nghiệp vụ chính đã chốt |
+| [MH-25 Tạo khách hàng](man-hinh/MH-25-tao-khach-hang.md) | FR-18, FR-13, FR-14 | Đặc tả cho prototype |
+| [MH-26 Chi tiết khách hàng](man-hinh/MH-26-chi-tiet-khach-hang.md) | FR-18, FR-13, FR-14, FR-15 | Đặc tả cho prototype |
+| [MH-27 Quản lý bảng giá đổi tệ](man-hinh/MH-27-quan-ly-bang-gia-doi-te.md) | FR-19, FR-18, FR-13, FR-14 | Bản phân tích cho prototype |
+| [MH-28 Tạo và sửa bảng giá đổi tệ](man-hinh/MH-28-tao-sua-bang-gia-doi-te.md) | FR-19 | Bản phân tích cho prototype |
+| [MH-29 Gán khách hàng vào bảng giá](man-hinh/MH-29-gan-khach-hang-bang-gia.md) | FR-19, FR-18, FR-13, FR-14 | Bản phân tích cho prototype |
+| [MH-30 Hồ sơ và cấu hình tài khoản](man-hinh/MH-30-ho-so-cau-hinh-tai-khoan.md) | FR-01, FR-02, FR-13, FR-15, FR-20 | Tích hợp theo từng nguồn |
+| [MH-31 Đối soát sao kê tài khoản](man-hinh/MH-31-doi-soat-sao-ke-tai-khoan.md) | FR-06, FR-07, FR-16, FR-20 | MVP |
+| [MH-32 Thêm giao dịch thủ công](man-hinh/MH-32-them-giao-dich-thu-cong.md) | FR-05, FR-06, FR-07, FR-15, FR-16, FR-20 | Bản phân tích đề xuất |

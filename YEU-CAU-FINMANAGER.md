@@ -128,4 +128,12 @@ Nghiệm thu với người dùng chỉ có quyền tài khoản A. Dashboard v�
 
 ## 11. Quản lý khách hàng
 
-**FR-18** — Tạo, nhập và quản lý hồ sơ khách hàng trực tiếp trong FinManager. Tra cứu theo mã, tên và nhóm khách trong phạm vi được cấp. Hiển thị riêng số dư VND và RMB. Số dư dương là tiền khách đang có, số dư âm là công nợ khách phải trả theo nguyên tệ tương ứng. Mỗi nhóm khách là một bảng giá. Người có quyền có thể gán khách từ màn hình bảng giá hoặc chọn bảng giá khi tạo, cập nhật khách. Bảng giá có hiệu lực ngay khi lưu gán thành công. Quyền xem số dư, điều chỉnh số dư và đổi nhóm được cấp độc lập. Xem [đặc tả MH-24](dac-ta/man-hinh/MH-24-quan-ly-khach-hang.md).
+**FR-18** — Tạo, nhập và quản lý hồ sơ khách hàng trực tiếp trong FinManager. Tra cứu theo mã, tên và nhóm khách trong phạm vi được cấp. Hiển thị riêng số dư VND và RMB. Số dư dương là tiền khách đang có, số dư âm là công nợ khách phải trả theo nguyên tệ tương ứng. Mỗi nhóm khách là một bảng giá. Người có quyền có thể gán khách từ màn hình bảng giá hoặc chọn bảng giá khi tạo, cập nhật khách. Bảng giá có hiệu lực ngay khi lưu gán thành công. Số dư phát sinh từ giao dịch đã ghi nhận. Điều chỉnh thủ công chỉ làm thay đổi số dư sau khi được duyệt. Quyền xem số dư, lập và duyệt điều chỉnh, đổi nhóm được cấp theo từng thao tác. Chi tiết khách hàng gồm hồ sơ, thống kê và lịch sử giao dịch. Xem [đặc tả MH-24](dac-ta/man-hinh/MH-24-quan-ly-khach-hang.md).
+
+## 12. Quản lý bảng giá đổi tệ
+
+**FR-19** — Tạo và sửa bảng giá theo mã, tên và các dòng chi tiết. Mỗi dòng có khoảng Từ–Đến và mức giá cho Thẻ nhanh, Ali Việt, Wechat, Ali Trung, TTH, 1688 DN. Lưu từng dòng riêng và chặn khoảng chồng lấn trong cùng bảng giá. Cho phép gán bảng giá cho khách theo quyền, hỗ trợ lọc mã hoặc tên, trạng thái gán và xem bảng giá hiện hành của từng khách. Xem [đặc tả MH-27](dac-ta/man-hinh/MH-27-quan-ly-bang-gia-doi-te.md).
+
+## 13. Cấu hình và nghiệp vụ theo tài khoản
+
+**FR-20** — Mỗi tài khoản có mã, tên, mã ngân hàng, tên ngân hàng, số dư theo nguyên tệ và lần cập nhật. Cho phép cấu hình kênh gửi thông báo giao dịch và nguồn API đối tác nhận dữ liệu theo tài khoản. Từ hồ sơ tài khoản, người có quyền có thể xem lịch sử, nhập sao kê để đối soát chênh lệch và thêm giao dịch thủ công. Xem [MH-02 Quản lý tài khoản](dac-ta/man-hinh/MH-02-tai-khoan.md).
