@@ -12,6 +12,7 @@
 | Số dư và độ mới | Số dư hiện tại, số dư xác nhận gần nhất nếu có, nguồn dữ liệu, thời điểm dữ liệu có hiệu lực và lần hệ thống cập nhật gần nhất. Có liên kết đến [MH-03](MH-03-so-du.md). |
 | Kênh gửi thông báo | Danh sách kênh Telegram, Zalo, Email, đích nhận, trạng thái bật/tắt và lần gửi gần nhất. |
 | API nhận giao dịch | Danh sách cấu hình cho từng nguồn như SePay, VietQR, Tingee. Hiển thị đối tác, định danh tài khoản ánh xạ, trạng thái cấu hình, lần nhận gần nhất và lỗi gần nhất. |
+| Tài khoản con | Danh sách tài khoản con, ánh xạ định danh nhận từ đối tác, định danh mặc định tiền vào/ra và người dùng được gán. Có hàng chờ **Chưa xác định tài khoản con**. Xem [MH-33](MH-33-tai-khoan-con-va-phan-bo-giao-dich.md). |
 
 ## Chức năng
 
@@ -29,8 +30,10 @@ Nhập mã, tên, ngân hàng và nguyên tệ trước khi lưu tài khoản. K
 
 1. Chọn đối tác, khai báo ánh xạ tài khoản, bật nguồn và thiết lập xác thực theo tài liệu tích hợp riêng. Nếu đối tác sử dụng callback, hiển thị địa chỉ nhận tương ứng sau khi cấu hình nguồn.
 2. Khi nhận sự kiện, xác thực nguồn, xác định tài khoản và nguyên tệ, lưu bản ghi nguồn rồi chuẩn hóa. Sự kiện không ánh xạ được vào hàng chờ xử lý. Chỉ sự kiện đủ căn cứ theo hợp đồng nguồn mới được dùng để xác nhận giao dịch.
-3. Chống trùng sự kiện gửi lại bằng định danh của đối tác trong phạm vi nguồn và tài khoản. Sau đó đối chiếu với bản ghi từ nguồn khác theo [MH-08](MH-08-chong-trung.md). Hai lớp kiểm tra này giữ một giao dịch chuẩn cho cùng một phát sinh.
+3. Chống trùng sự kiện gửi lại bằng định danh của đối tác trong phạm vi nguồn và tài khoản. Sau đó đối chiếu với bản ghi từ nguồn khác theo [MH-08](MH-08-chong-trung.md). Giao dịch API hoặc notify xác định đúng tài khoản và được xác định là duy nhất sẽ tự động duyệt, ghi nhận và cập nhật số dư theo [MH-35](MH-35-duyet-giao-dich.md).
 4. Hiển thị lần nhận thành công và lỗi gần nhất. Cho phép kiểm tra cấu hình hoặc xử lý lại sự kiện lỗi theo quyền. Thông tin xác thực được quản lý tập trung, che trên giao diện và tránh đưa vào nhật ký nghiệp vụ.
+
+Khi nguồn đã xác định được tài khoản cha, tiếp tục nhận diện con theo ánh xạ tại MH-33. Tài khoản con được xác định sẽ nhận biến động tương ứng. Nếu chưa xác định được con, giao dịch chờ phân bổ ở cấp cha.
 
 ## Quyền và nghiệm thu
 

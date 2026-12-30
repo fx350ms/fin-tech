@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinManager · Giao dịch</title>
+<style>
+:root{--nav:#111e33;--ink:#14243a;--muted:#52647b;--line:#dfe6f0;--bg:#f2f5fa;--blue:#234fe4;--green:#08785a;--red:#b72f45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:white;padding:7px 10px;min-height:36px}button,select{cursor:pointer}
+button:hover{color:var(--blue);border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid #4169ff;outline-offset:2px}
+.primary,.primary:hover{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#193ab3}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.6px;line-height:1.2}h2{font-size:17px}h3{font-size:14px}small,.muted{color:var(--muted)}
+.shell{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}.rail{padding:22px 14px;background:var(--nav);color:#d3dded;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:9px;padding:0 7px 21px;color:#fff;font-size:20px;font-weight:750}.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#3158ee}.nav-label{margin:17px 8px 6px;color:#9cafcb;text-transform:uppercase;font-size:11px;letter-spacing:.08em}
+.rail a{display:block;color:#d3dded;padding:9px 10px;border-radius:7px;margin:3px 0}.rail a[aria-current]{background:#2c4cc4;color:white}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:11px 21px;border-bottom:1px solid var(--line);background:white}.top strong{flex:1}
+main{max-width:1480px;margin:auto;padding:22px 24px}.heading,.actions,.filters,.section-head,.paging{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.heading,.section-head,.paging{justify-content:space-between}.heading{margin-bottom:14px}.heading p{margin-top:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;min-width:0;padding:15px;margin-bottom:13px}.section-head{margin-bottom:8px}.filters{margin:8px 0 12px}.filters label,.field{display:grid;gap:4px}.filters button{align-self:end}.field{margin-bottom:9px}.field input,.field select{width:100%;min-width:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.form-actions{justify-content:flex-end;margin-top:11px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 12px}.metric{border:1px solid var(--line);border-radius:8px;background:#f7faff;padding:9px}.metric strong{display:block;font-size:17px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:8px 9px;border-bottom:1px solid #eaf0f6;text-align:left}th{background:#f5f7fb;color:#43536b;font-size:12px}.num{font-variant-numeric:tabular-nums}
+.table-wrap select,.table-wrap .inline-approve{min-height:31px;padding:4px 6px;max-width:170px}.row-error{display:block;color:var(--red);white-space:normal;max-width:190px}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9efff;color:#2549bd;font-size:12px}.tag.ok{background:#e5f5ed;color:var(--green)}.tag.warn{background:#fff0d9;color:#874900}.positive{color:var(--green)}.negative,.error{color:var(--red)}
+.note{background:#edf3ff;padding:8px 10px;border-radius:7px;margin:8px 0}.empty{padding:19px;text-align:center;color:var(--muted)}.error{margin-top:6px}.error:empty{display:none}.paging{margin-top:10px}
+.chart-wrap{overflow-x:auto;scroll-behavior:smooth}.timeline{display:block;min-width:100%}.timeline text{font:12px "Segoe UI",Arial,sans-serif;fill:var(--muted)}.timeline .point,.timeline .insert{cursor:pointer}.timeline .point:hover circle,.timeline .point:focus circle{r:8}.timeline .insert text{fill:#754900;font-weight:650}.timeline .insert:hover rect,.timeline .insert:focus rect{fill:#ffe6a4}
+.timeline-tooltip{position:fixed;z-index:4;pointer-events:none;background:#132238;color:white;border-radius:8px;padding:8px 11px;max-width:calc(100vw - 20px)}.timeline-tooltip[hidden]{display:none}
+.legend{display:flex;gap:13px;color:var(--muted);font-size:12px;margin:6px 0}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+dialog{width:590px;max-width:calc(100% - 22px);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:17px;box-shadow:0 20px 65px #101c383a}dialog h2{margin-bottom:9px}dialog::backdrop{background:#101c386f}dialog dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0 0 10px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.toast{position:fixed;bottom:17px;right:17px;z-index:5;background:#132238;color:white;padding:8px 12px;border-radius:8px;max-width:calc(100% - 34px)}.toast:empty{display:none}
+input[type=file]{max-width:100%}.collapsed .shell{grid-template-columns:0 minmax(0,1fr)}.collapsed .rail{visibility:hidden;padding:0}
+@media(max-width:760px){.shell,.collapsed .shell{display:block}.rail,.collapsed .rail{display:none}.nav-open .rail{display:block;visibility:visible;position:fixed;inset:0 auto 0 0;width:222px;z-index:5;padding:22px 14px;box-shadow:0 0 0 100vmax #101c386f}.top{padding:9px 11px}main{padding:14px 10px}.card{padding:11px}h1{font-size:24px}}
+@media(max-width:460px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <aside class="rail" id="rail" aria-label="Điều hướng"><div class="brand"><span class="logo" aria-hidden="true">F</span>FinManager</div><div class="nav-label">Tổng quan</div><a href="prototype-dashboard.html">▦ &nbsp; Dashboard</a><a href="prototype-tai-khoan.html">▤ &nbsp; Quản lý tài khoản</a><div class="nav-label">Giao dịch</div><a href="#giao-dich">≡ &nbsp; Danh sách giao dịch</a><a href="#doi-soat">⇄ &nbsp; Đối soát sao kê</a><a href="#duyet">✓ &nbsp; Duyệt giao dịch</a><a href="#thong-ke">↗ &nbsp; Thống kê giao dịch</a></aside>
+ <div><header class="top"><button id="nav" aria-controls="rail" aria-label="Mở hoặc thu gọn menu">☰</button><strong>FinManager</strong><span class="tag">Dữ liệu mô phỏng</span><label>Góc nhìn <select id="role"><option value="maker">Người lập</option><option value="approver">Người duyệt</option></select></label></header><main id="view"></main></div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status"></div>
+<div id="timeline-tooltip" class="timeline-tooltip" role="tooltip" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sources=['Tạo trên hệ thống','API ngân hàng','Notify điện thoại','Excel sao kê'];
+const accounts=[['VCB-TUNG','VCB TUNG · VND','VND'],['VPB-8801','VPBank 25****88 · VND','VND'],['ICBC-RMB','ICBC · RMB','RMB'],['VPB-0901','VPBank 09****01 · VND','VND']];
+const customers=[['KH001','Nguyễn Minh Anh'],['KH002','Công ty An Phát'],['KH003','Trần Hoàng Long']];
+const labels=['Vận chuyển','Thanh toán hộ','Chuyển nội bộ','Phí dịch vụ'];
+const dates=['2026-06-01','2026-06-30'];
+const key='finmanager-transactions-v1';
+const approved='Đã ghi nhận',pending='Chờ duyệt',rejected='Từ chối';
+const actor={maker:'Người lập',approver:'Người duyệt'};
+const account=id=>accounts.find(a=>a[0]===id);
+const customer=id=>customers.find(c=>c[0]===id)?.[1]||'Chưa xác định khách hàng';
+const day=s=>s?s.split('-').reverse().join('/'):'—';
+const money=(x,cc)=>new Intl.NumberFormat('vi-VN',{minimumFractionDigits:cc==='RMB'?2:0,maximumFractionDigits:cc==='RMB'?2:0}).format(cc==='RMB'?x/100:x)+' '+cc;
+const cash=(x,cc)=>'<span class="num '+(x<0?'negative':'positive')+'">'+(x>0?'+':'')+money(x,cc)+'</span>';
+const normal=v=>String(v??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/đ/g,'d').trim();
+const options=(xs,cur)=>xs.map(([id,label])=>'<option value="'+esc(id)+'" '+(id===cur?'selected':'')+'>'+esc(label)+'</option>').join('');
+const tag=(s,t='')=>'<span class="tag '+t+'">'+esc(s)+'</span>';
+const sum=(xs,f)=>xs.reduce((n,x)=>n+f(x),0);
+function seed(){
+ const rows=[];
+ for(const d of [2,5,8,11,14,17,20,23,26,29]){
+  const date='2026-06-'+String(d).padStart(2,'0');
+  for(const [index,a] of accounts.entries()){
+   const id=index===3?32+(d-2)/3:d-2+index+1,cc=a[2],source=sources[(d+index)%3?1:2];
+   const incoming=d*310000+index*420000;
+   rows.push({id,account:a[0],day:date,amount:(d%2?1:-1)*(cc==='RMB'?Math.round(incoming/750):incoming),ref:'REF-'+id,external:'',memo:d%2?'Thu tiền dịch vụ':'Thanh toán chi phí',source,links:[source],status:approved,label:labels[d%labels.length],customer:index===2?'':customers[(d+index)%3][0],audit:[]});
+  }
+ }
+ rows.push({id:31,account:'VCB-TUNG',day:'2026-06-29',amount:750000,ref:'MAN-31',external:'',memo:'Khoản nộp tiền chờ duyệt',source:sources[0],links:[sources[0]],status:pending,label:'',customer:'KH001',audit:[]});
+ for(const [id,,cc] of accounts){
+  let balance=cc==='RMB'?1200000:50000000;
+  rows.filter(r=>r.account===id&&r.status===approved).forEach((r,i)=>{
+   if(i===3)balance+=cc==='RMB'?12500:650000;
+   if(i===7)balance-=cc==='RMB'?8000:420000;
+   r.timeUtc=r.day+'T'+String(2+i%6).padStart(2,'0')+':15:00.000Z';
+   r.amountBefore=i%2?null:balance;
+   balance+=r.amount;r.amountAfter=balance;
+  });
+ }
+ return {rows,next:42};
+}
+let db=seed(),view='giao-dich',role='maker',timer,zoom=100;
+try{const data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data?.rows)&&Number.isSafeInteger(data.next))db=data}catch{}
+const demoPoints=seed().rows;
+if(!db.rows.some(r=>r.account==='VPB-0901')){
+ for(const sample of demoPoints.filter(r=>r.account==='VPB-0901'))db.rows.push({...sample,id:db.next++});
+}
+for(const r of db.rows){
+ if(!r.timeUtc){
+  const sample=demoPoints.find(x=>x.id===r.id&&x.account===r.account&&x.ref===r.ref&&x.timeUtc);
+  if(sample)Object.assign(r,{timeUtc:sample.timeUtc,amountBefore:sample.amountBefore,amountAfter:sample.amountAfter});
+ }
+}
+const list={q:'',account:'',source:'',status:'',page:0,from:'',to:''};
+const approval={account:'',source:'',status:pending};
+const stats={from:dates[0],to:dates[1],account:'VCB-TUNG',cc:'VND',group:'customer',sourceMode:'origin'};
+const recon={account:'VCB-TUNG',file:null,name:'',outcome:'',error:''};
+const titles={'giao-dich':'Danh sách giao dịch','doi-soat':'Đối soát sao kê','duyet':'Duyệt giao dịch','thong-ke':'Thống kê giao dịch'};
+function store(){try{localStorage.setItem(key,JSON.stringify(db))}catch{}}
+function toast(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2500)}
+function header(title,sub,action=''){return '<div class="heading"><div><h1>'+title+'</h1><p class="muted">'+sub+'</p></div><div class="actions">'+action+'</div></div>'}
+function table(head,rows){return rows.length?'<div class="table-wrap"><table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="empty">Không có dữ liệu trong phạm vi đã chọn.</p>'}
+const metric=(label,value)=>'<div class="metric"><small>'+label+'</small><strong>'+value+'</strong></div>';
+function dialog(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
+const closeButton='<button type="button" data-action="close">Đóng</button>';
+const optsAccount=(v,all=false)=>options([...(all?[['','Tất cả']]:[]),...accounts],v);
+const optsSources=v=>options([['','Tất cả'],...sources.map(s=>[s,s])],v);
+const optsStatus=(v,all=true)=>options([...(all?[['','Tất cả']]:[]),...[pending,approved,rejected].map(s=>[s,s])],v);
+const statusTag=s=>tag(s,s===approved?'ok':s===pending?'warn':'');
+const txn=id=>db.rows.find(r=>r.id===Number(id));
+const sorted=rows=>rows.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id);
+const amountType=n=>n>0?'Tiền vào':'Tiền ra';
+const head=['Ngày','Mã / tài khoản','Nội dung','Số tiền','Số dư trước','Số dư sau','Khách hàng','Định danh','Nguồn ghi nhận','Trạng thái','Duyệt'];
+const balanceCell=(value,cc)=>value==null?'<span class="muted">—</span>':'<span class="num">'+money(value,cc)+'</span>';
+function txCells(r,action){
+ const cc=account(r.account)[2],editable=role==='maker'&&view==='giao-dich';
+ const select=(field,entries,label)=>'<select data-inline="'+field+'" data-tx="'+r.id+'" aria-label="'+label+' GD-'+r.id+'">'+options(entries,r[field])+'</select>';
+ return [day(r.day),'<a href="#gd-'+r.id+'" data-detail="'+r.id+'"><strong>'+esc(r.external||'GD-'+r.id)+'</strong></a><br><small>'+esc(r.account)+'</small>',esc(r.memo),cash(r.amount,cc),
+  balanceCell(before(r),cc),balanceCell(r.amountAfter,cc),
+  editable?select('customer',[['','Chưa xác định'],...customers.map(([id,name])=>[id,id+' · '+name])],'Khách hàng'):esc(customer(r.customer)),
+  editable?select('label',[['','Chưa xác định'],...labels.map(x=>[x,x])],'Định danh'):esc(r.label||'Chưa xác định'),
+  esc(r.source),statusTag(r.status),action];
+}
+function filteredList(){
+ return sorted(db.rows.filter(r=>(!list.q||normal(['GD-'+r.id,r.ref,r.external,r.memo,customer(r.customer),r.label].join(' ')).includes(normal(list.q)))&&(!list.account||r.account===list.account)&&(!list.source||r.links.includes(list.source))&&(!list.status||r.status===list.status)&&(!list.from||r.day>=list.from)&&(!list.to||r.day<=list.to)&&(!list.slice||list.slice.includes(r.id))));
+}
+function summaryCards(rows){
+ const recorded=rows.filter(r=>r.status===approved);
+ return '<div class="metrics">'+metric('Tổng số giao dịch',rows.length)+
+ ['VND','RMB'].filter(cc=>rows.some(r=>account(r.account)[2]===cc)).map(cc=>{
+  const rr=recorded.filter(r=>account(r.account)[2]===cc),ins=sum(rr,r=>Math.max(r.amount,0)),outs=sum(rr,r=>Math.max(-r.amount,0));
+  return metric('Tổng số tiền giao dịch · '+cc,money(ins+outs,cc))+metric('Tổng thu · '+cc,money(ins,cc))+metric('Tổng chi · '+cc,money(outs,cc));
+ }).join('')+'</div><small class="muted">Chỉ tiêu tiền chỉ tính giao dịch đã ghi nhận. Tổng số tiền giao dịch bằng tổng thu cộng tổng chi.</small>';
+}
+function listView(){
+ const rows=filteredList(),pages=Math.max(1,Math.ceil(rows.length/7));list.page=Math.min(pages-1,list.page);
+ return header('Danh sách giao dịch','Tra cứu khoản tiền, nguồn, phân loại và khách hàng',role==='maker'?'<button class="primary" data-action="new">＋ Tạo giao dịch</button>':'')+
+ '<section class="card"><form id="list-filter" class="filters"><label>Tìm giao dịch<input name="q" value="'+esc(list.q)+'" placeholder="Mã, nội dung hoặc khách"></label><label>Tài khoản ngân hàng<select name="account">'+optsAccount(list.account,true)+'</select></label><label>Từ ngày<input type="date" name="from" value="'+list.from+'"></label><label>Đến ngày<input type="date" name="to" value="'+list.to+'"></label><label>Nguồn liên kết<select name="source">'+optsSources(list.source)+'</select></label><label>Ghi nhận<select name="status">'+optsStatus(list.status)+'</select></label><button>Lọc</button><button type="button" data-action="clear-list">Xóa bộ lọc</button></form><p class="error" id="list-error" role="alert"></p>'+
+ (list.slice?'<p class="note">Đang xem các giao dịch cấu thành chỉ tiêu thống kê.</p>':'')+
+ summaryCards(rows)+'</section>'+
+ (list.account?'<section class="card" id="timeline-card">'+timelineMarkup()+'</section>':'')+
+ '<section class="card">'+table(head,rows.slice(list.page*7,(list.page+1)*7).map(r=>txCells(r,role==='approver'&&r.status===pending?'<button class="inline-approve primary" data-approve-row="'+r.id+'">Duyệt</button><span class="row-error" role="alert"></span>':'—')))+
+ (rows.length?'<div class="paging"><small>'+rows.length+' giao dịch · Trang '+(list.page+1)+'/'+pages+'</small><div class="actions"><button data-page="-1" '+(!list.page?'disabled':'')+'>Trước</button><button data-page="1" '+(list.page+1===pages?'disabled':'')+'>Sau</button></div></div>':'')+'</section>';
+}
+function approvalView(){
+ const rows=sorted(db.rows.filter(r=>(!approval.account||r.account===approval.account)&&(!approval.source||r.source===approval.source)&&(!approval.status||r.status===approval.status)));
+ return header('Duyệt giao dịch','Giao dịch tạo trên hệ thống và giao dịch bổ sung từ sao kê')+
+ '<section class="card"><form id="approval-filter" class="filters"><label>Tài khoản<select name="account">'+optsAccount(approval.account,true)+'</select></label><label>Nguồn<select name="source">'+options([['','Tất cả'],[sources[0],sources[0]],[sources[3],sources[3]]],approval.source)+'</select></label><label>Trạng thái<select name="status">'+optsStatus(approval.status)+'</select></label><button>Lọc</button></form>'+
+ (role==='maker'?'<p class="note">Chọn góc nhìn Người duyệt trên thanh trên để thử quyết định duyệt.</p>':'')+
+ table(head,rows.filter(r=>[sources[0],sources[3]].includes(r.source)).map(r=>txCells(r,'<button data-detail="'+r.id+'">'+(r.status===pending&&role==='approver'?'Xử lý':'Chi tiết')+'</button>')))+'</section>';
+}
+function createForm(){
+ dialog('Tạo giao dịch','<form id="new-form"><div class="form-grid">'+
+ '<label class="field">Tài khoản<select name="account">'+optsAccount('VCB-TUNG')+'</select></label><label class="field">Ngày hạch toán<input name="day" type="date" required value="'+dates[1]+'"></label>'+
+ '<label class="field">Chiều tiền<select name="direction"><option value="in">Tiền vào</option><option value="out">Tiền ra</option></select></label><label class="field">Số tiền theo nguyên tệ<input name="amount" inputmode="decimal" required maxlength="16"></label>'+
+ '<label class="field">Mã tham chiếu<input name="ref" maxlength="50"></label><label class="field">Mã giao dịch nguồn<input name="external" maxlength="50"></label></div>'+
+ '<label class="field">Nội dung<input name="memo" maxlength="120" required></label><p class="error" role="alert"></p><div class="actions form-actions">'+closeButton+'<button class="primary">Trình duyệt</button></div></form>');
+}
+function detail(r){
+ const mayEdit=role==='maker';
+ const classifications=mayEdit?'<form id="classify-form" data-id="'+r.id+'"><div class="form-grid"><label class="field">Định danh<select name="label">'+options([['','Chưa xác định'],...labels.map(x=>[x,x])],r.label)+'</select></label><label class="field">Khách hàng<select name="customer">'+options([['','Chưa xác định'],...customers.map(([id,n])=>[id,id+' · '+n])],r.customer)+'</select></label></div><div class="actions"><button>Lưu phân loại và khách hàng</button></div></form>':
+ '<p>'+esc(r.label||'Chưa xác định định danh')+' · '+esc(customer(r.customer))+'</p>';
+ const decision=role==='approver'&&r.status===pending?'<form id="decision-form" data-id="'+r.id+'"><label class="field">Lý do khi từ chối<input name="reason" maxlength="120"></label><p class="error" role="alert"></p><div class="actions form-actions"><button name="decision" value="reject">Từ chối</button><button class="primary" name="decision" value="approve">Duyệt giao dịch</button></div></form>':'';
+ dialog('Chi tiết giao dịch GD-'+r.id,'<dl><dt>Tài khoản</dt><dd>'+esc(r.account)+'</dd><dt>Ngày hạch toán</dt><dd>'+day(r.day)+'</dd><dt>Nội dung</dt><dd>'+esc(r.memo)+'</dd><dt>Số tiền</dt><dd>'+cash(r.amount,account(r.account)[2])+'</dd><dt>Mã tham chiếu</dt><dd>'+esc(r.ref||'—')+'</dd><dt>Mã giao dịch nguồn</dt><dd>'+esc(r.external||'—')+'</dd><dt>Nguồn liên kết</dt><dd>'+esc(r.links.join(', '))+'</dd><dt>Ghi nhận</dt><dd>'+statusTag(r.status)+'</dd><dt>Đối soát</dt><dd>'+tag(r.match?'Đã khớp sao kê':'Chờ đối soát',r.match?'ok':'warn')+'</dd></dl>'+
+ classifications+decision+(r.audit.length?'<h3 style="margin-top:12px">Lịch sử thay đổi</h3>'+table(['Người thực hiện','Nội dung'],r.audit.slice().reverse().map(x=>[esc(x.actor),esc(x.text)])):'')+'<div class="actions form-actions">'+closeButton+'</div>');
+}
+function validDay(d){
+ const n=new Date(d+'T00:00:00Z');return /^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(+n)&&n.toISOString().slice(0,10)===d;
+}
+function amountOf(v,cc){
+ if(!(cc==='RMB'?/^-?\d{1,12}(?:\.\d{1,2})?$/:/^-?\d{1,12}$/).test(v))return NaN;
+ return cc==='RMB'?Math.round(Number(v)*100):Number(v);
+}
+function csvRows(text){
+ const rows=[];let cells=[],value='',quoted=false;
+ const finish=()=>{cells.push(value.trim());if(cells.some(Boolean))rows.push(cells);cells=[];value=''};
+ const src=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ for(let i=0;i<src.length;i++){
+  const ch=src[i];
+  if(quoted&&ch==='"'&&src[i+1]==='"'){value+='"';i++}
+  else if(ch==='"'&&(quoted||!value))quoted=!quoted;
+  else if(!quoted&&ch===','){cells.push(value.trim());value=''}
+  else if(!quoted&&ch==='\n')finish();
+  else value+=ch;
+ }
+ if(quoted)throw Error('File CSV có ô chưa đóng dấu ngoặc kép.');
+ finish();return rows;
+}
+function parseStatement(text,accountId){
+ const rows=csvRows(text),meta=rows.shift()||[],header=rows.shift()||[];
+ const [id,from,to]=meta;
+ if(meta.length!==3||id!==accountId||!validDay(from)||!validDay(to)||from>to)throw Error('Mã tài khoản hoặc kỳ sao kê không đúng cấu trúc CSV mẫu.');
+ if(header.join(',')!=='day,reference,transaction_id,amount,description')throw Error('Tiêu đề cột phải giống CSV mẫu.');
+ const used=new Set(),cc=account(id)[2];
+ return {from,to,rows:rows.map((r,i)=>{
+  const [d,ref,external,v,memo]=r,n=amountOf(v||'',cc);
+  const k=normal(external||ref);
+  if(r.length!==5||!validDay(d)||d<from||d>to||!n||!Number.isSafeInteger(n)||!memo||!k)throw Error('Dòng '+(i+3)+' thiếu dữ liệu hoặc có giá trị không hợp lệ.');
+  if(used.has(k))throw Error('Dòng '+(i+3)+' trùng mã nhận diện trong file.');
+  used.add(k);return {index:i,day:d,ref,external,amount:n,memo};
+ })};
+}
+function sample(accountId){
+ const original=seed().rows.filter(r=>r.account===accountId&&r.status===approved);
+ const cc=account(accountId)[2],amt=n=>cc==='RMB'?n/100:n;
+ const rows=original.slice(0,8).map((r,i)=>[r.day,r.ref,'BANK-'+r.id,amt(r.amount+(i===1?cc==='RMB'?100:50000:0)),r.memo]);
+ rows.push(['2026-06-30','STMT-EXTRA','BANK-EXTRA',cc==='RMB'?50:500000,'Khoản chỉ có trên sao kê']);
+ return [[accountId,...dates],['day','reference','transaction_id','amount','description'],...rows].map(r=>r.join(',')).join('\n');
+}
+const outcomes={matched:'Đã khớp',missing:'Thiếu trong FinManager',extra:'Thừa so với sao kê',wrong:'Sai hoặc lệch dữ liệu',review:'Cần kiểm tra',pending:'Đang chờ duyệt'};
+function sameKey(a,b){return !!((a.ref&&b.ref&&normal(a.ref)===normal(b.ref))||(a.external&&b.external&&normal(a.external)===normal(b.external)))}
+function compare(){
+ const f=recon.file;if(!f)return [];
+ const all=db.rows.filter(r=>r.account===recon.account&&r.status!==rejected);
+ const candidates=all.filter(r=>r.day>=f.from&&r.day<=f.to),used=new Set();
+ const rows=f.rows.map(b=>{
+  const exact=all.filter(r=>sameKey(r,b));
+  const maybe=exact.length?exact:candidates.filter(r=>r.day===b.day&&r.amount===b.amount);
+  maybe.forEach(r=>used.add(r.id));
+  if(!maybe.length)return {kind:'missing',b};
+  if(maybe.length>1)return {kind:'review',b};
+  const [r]=maybe;
+  if(!exact.length)return {kind:'review',r,b};
+  if(r.amount!==b.amount||r.day!==b.day||(r.ref&&b.ref&&normal(r.ref)!==normal(b.ref))||(r.external&&b.external&&normal(r.external)!==normal(b.external)))return {kind:'wrong',r,b};
+  return {kind:r.status===pending?'pending':'matched',r,b};
+ });
+ return rows.concat(candidates.filter(r=>r.status===approved&&!used.has(r.id)).map(r=>({kind:'extra',r})));
+}
+function reconView(){
+ const rows=compare(),cc=account(recon.account)[2];
+ return header('Đối soát sao kê','So sánh với dữ liệu đã có theo từng tài khoản')+
+ '<section class="card"><div class="section-head"><h2>Nguồn sao kê</h2><div class="actions"><button data-action="sample">Dùng sao kê mẫu</button><button data-action="download">Tải CSV mẫu</button></div></div>'+
+ '<form id="recon-form" class="filters"><label>Tài khoản<select name="account" id="recon-account">'+optsAccount(recon.account)+'</select></label><label>File CSV sao kê<input type="file" name="file" accept=".csv,text/csv" required></label><button class="primary">Đối chiếu</button></form>'+
+ '<p class="error" role="alert">'+esc(recon.error)+'</p>'+(recon.file?'<p class="note">'+esc(recon.name)+' · '+day(recon.file.from)+' – '+day(recon.file.to)+'</p>':'<p class="muted">Dùng sao kê mẫu để thử hoặc nhập file theo định dạng CSV mẫu.</p>')+'</section>'+
+ (recon.file?'<div class="metrics">'+Object.entries(outcomes).map(([id,n])=>metric(n,rows.filter(r=>r.kind===id).length)).join('')+'</div>'+
+ '<section class="card"><div class="section-head"><h2>Kết quả đối chiếu</h2><label>Trạng thái <select id="outcome">'+options([['','Tất cả'],...Object.entries(outcomes)],recon.outcome)+'</select></label></div>'+
+ table(['Kết quả','Ngày','Mã tham chiếu','Mã giao dịch sao kê','Sao kê','FinManager','Xử lý'],rows.filter(x=>!recon.outcome||x.kind===recon.outcome).map(x=>[
+  tag(outcomes[x.kind],x.kind==='matched'?'ok':'warn'),day(x.b?.day||x.r.day),esc(x.b?.ref||x.r?.ref||'—'),esc(x.b?.external||'—'),
+  x.b?cash(x.b.amount,cc):'—',x.r?cash(x.r.amount,cc):'—',
+  role==='maker'&&x.kind==='missing'?'<button data-recon="'+x.b.index+'">Bổ sung và trình duyệt</button>':
+  role==='maker'&&x.kind==='matched'&&(!x.r.match||(!x.r.external&&x.b.external)||(!x.r.ref&&x.b.ref))?'<button data-recon="'+x.b.index+'">Bổ sung mã / xác nhận</button>':
+  x.r?'<button data-detail="'+x.r.id+'">Xem giao dịch</button>':'—'
+ ]))+'</section>':'');
+}
+function reconAction(x){
+ const b=x.b;
+ const cc=account(recon.account)[2],missing=x.kind==='missing';
+ dialog(missing?'Bổ sung giao dịch từ sao kê':'Xác nhận và bổ sung mã','<dl><dt>Tài khoản</dt><dd>'+esc(recon.account)+'</dd><dt>Ngày</dt><dd>'+day(b.day)+'</dd><dt>Số tiền</dt><dd>'+cash(b.amount,cc)+'</dd><dt>Mã tham chiếu</dt><dd>'+esc(b.ref||'—')+'</dd><dt>Mã giao dịch</dt><dd>'+esc(b.external||'—')+'</dd></dl>'+
+ '<p class="note">'+(missing?'Giao dịch sẽ vào danh sách chờ duyệt.':'Liên kết sao kê vào giao dịch hiện có và bổ sung mã còn thiếu.')+'</p>'+
+ '<div class="actions form-actions">'+closeButton+'<button class="primary" data-confirm-recon="'+b.index+'">Xác nhận</button></div>');
+}
+function listStatsRows(){
+ return db.rows.filter(r=>r.status===approved&&account(r.account)[2]===stats.cc&&(!stats.account||r.account===stats.account)&&r.day>=stats.from&&r.day<=stats.to);
+}
+function grouped(rows){
+ const result=new Map();
+ for(const r of rows){
+  const names=stats.group==='customer'?[customer(r.customer)]:stats.group==='label'?[r.label||'Chưa xác định']:stats.group==='type'?[amountType(r.amount)]:stats.sourceMode==='linked'?r.links:[r.source];
+  for(const name of names){if(!result.has(name))result.set(name,[]);result.get(name).push(r)}
+ }
+ return [...result].sort((a,b)=>b[1].length-a[1].length);
+}
+function statsView(){
+ const rows=listStatsRows(),ins=sum(rows,r=>Math.max(0,r.amount)),outs=sum(rows,r=>Math.max(0,-r.amount));
+ return header('Thống kê giao dịch','Dòng tiền đã ghi nhận theo tài khoản, nguyên tệ và thời gian')+
+ '<section class="card"><form id="stats-filter" class="filters"><label>Từ ngày<input type="date" name="from" required value="'+stats.from+'"></label><label>Đến ngày<input type="date" name="to" required value="'+stats.to+'"></label><label>Tài khoản<select name="account">'+optsAccount(stats.account,true)+'</select></label><label>Nguyên tệ<select name="cc">'+options([['VND','VND'],['RMB','RMB']],stats.cc)+'</select></label><label>Nhóm theo<select name="group">'+options([['customer','Khách hàng'],['label','Phân loại'],['type','Loại giao dịch'],['source','Nguồn']],stats.group)+'</select></label>'+
+ '<label>Cách tính nguồn<select name="sourceMode">'+options([['origin','Nguồn ghi nhận'],['linked','Nguồn liên kết']],stats.sourceMode)+'</select></label><button class="primary">Áp dụng</button></form><p class="error" id="stats-error" role="alert"></p></section>'+
+ '<div class="metrics">'+metric('Giao dịch đã ghi nhận',rows.length)+metric('Tổng tiền vào',money(ins,stats.cc))+metric('Tổng tiền ra',money(outs,stats.cc))+metric('Chênh lệch vào – ra',money(ins-outs,stats.cc))+'</div>'+
+ '<section class="card" id="timeline-card">'+timelineMarkup()+'</section>'+
+ '<section class="card"><div class="section-head"><h2>Tổng hợp theo '+({customer:'khách hàng',label:'phân loại',type:'loại giao dịch',source:'nguồn'}[stats.group])+'</h2></div>'+
+ (stats.group==='source'&&stats.sourceMode==='linked'?'<p class="note">Một giao dịch có thể xuất hiện ở nhiều nguồn liên kết. Tổng giao dịch duy nhất ở phía trên.</p>':'')+
+ table(['Nhóm','Giao dịch','Tiền vào','Tiền ra',''],grouped(rows).map(([name,rr],i)=>[esc(name),rr.length,money(sum(rr,r=>Math.max(0,r.amount)),stats.cc),money(sum(rr,r=>Math.max(0,-r.amount)),stats.cc),'<button data-drill="'+i+'">Xem giao dịch</button>']))+'</section>';
+}
+const timeOf=r=>r.timeUtc||r.day+'T05:00:00.000Z';
+const localISO=ms=>new Date(ms+7*3600000).toISOString().slice(0,23);
+const shortTime=ms=>localISO(ms).slice(8,10)+'/'+localISO(ms).slice(5,7)+' '+localISO(ms).slice(11,16);
+const colors={in:'#52c41a',out:'#ff4d4f',gap:'#faad14'};
+const before=r=>r.amountBefore??(r.amountAfter==null?null:r.amountAfter-r.amount);
+const timelineAccount=()=>view==='giao-dich'?list.account:stats.account;
+function timelinePoints(){
+ const id=timelineAccount(),from=view==='giao-dich'?list.from:stats.from,to=view==='giao-dich'?list.to:stats.to;
+ return id?db.rows.filter(r=>r.account===id&&r.status===approved&&(!from||r.day>=from)&&(!to||r.day<=to))
+  .sort((a,b)=>timeOf(a).localeCompare(timeOf(b))||a.id-b.id):[];
+}
+function difference(a,b){
+ return a.amountAfter==null||before(b)==null?null:before(b)-a.amountAfter;
+}
+function timelineMarkup(){
+ const points=timelinePoints(),title='<h2>Dòng thời gian số dư</h2>';
+ const id=timelineAccount();
+ if(!id)return title+'<p class="empty">Chọn một tài khoản và bấm Áp dụng để xem đường số dư.</p>';
+ const cc=account(id)[2];
+ if(!points.length)return title+'<p class="empty">Không có giao dịch đã ghi nhận trong khoảng ngày đã chọn.</p>';
+ const segments=points.slice(1).map((to,i)=>({from:points[i],to,diff:difference(points[i],to),i}));
+ const gaps=segments.filter(s=>s.diff!==0).length;
+ const balances=points.map(p=>p.amountAfter).filter(Number.isFinite);
+ const low=balances.length?Math.min(...balances):0,high=balances.length?Math.max(...balances):0;
+ const spacing=76*zoom/100,x0=64,plotEnd=x0+(points.length-1)*spacing,width=plotEnd+68;
+ const x=i=>x0+i*spacing,y=n=>n==null?220:high===low?104:184-(n-low)/(high-low)*158;
+ const compact=v=>{
+  const amount=cc==='RMB'?v/100:v,magnitude=Math.abs(amount);
+  const [scale,suffix]=magnitude>=1e9?[1e9,'B']:magnitude>=1e6?[1e6,'M']:magnitude>=1e3?[1e3,'K']:[1,''];
+  return new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(amount/scale)+suffix;
+ };
+ const grid=(high===low?[high]:[high,(high+low)/2,low]).map(n=>'<path d="M '+x0+' '+y(n)+' H '+plotEnd+'" stroke="#dfe6f0"/><text x="5" y="'+(y(n)+4)+'">'+compact(n)+'</text>').join('');
+ const lines=segments.map(s=>{
+  const gap=s.diff!==0,x1=x(s.i),x2=x(s.i+1),y1=y(s.from.amountAfter),y2=y(s.to.amountAfter),midX=(x1+x2)/2,midY=(y1+y2)/2;
+  const color=gap?colors.gap:s.to.amount>0?colors.in:colors.out;
+  return '<path d="M '+x1+' '+y1+' L '+x2+' '+y2+'" stroke="'+color+'" stroke-width="2.5" '+(gap?'stroke-dasharray="6 5"':'')+'/>'+
+   (gap&&role==='maker'?'<g class="insert" role="button" tabindex="0" data-gap="'+s.from.id+':'+s.to.id+'" aria-label="Chèn giao dịch giữa GD-'+s.from.id+' và GD-'+s.to.id+'"><rect x="'+(midX-35)+'" y="'+(midY-12)+'" width="70" height="24" rx="5" fill="#fff4d6" stroke="'+color+'"/><text x="'+midX+'" y="'+(midY+4)+'" text-anchor="middle">+ Chèn GD</text></g>':'');
+ }).join('');
+ const nodes=points.map((p,i)=>{
+  const color=p.amountAfter==null?colors.gap:p.amount>0?colors.in:colors.out;
+  return '<g class="point" role="button" tabindex="0" data-point="'+p.id+'" aria-label="Chi tiết giao dịch GD-'+p.id+'"><circle cx="'+x(i)+'" cy="'+y(p.amountAfter)+'" r="6" fill="'+color+'" stroke="white" stroke-width="2"/></g>'+
+   (i%Math.max(1,Math.ceil(74/spacing))===0?'<text x="'+x(i)+'" y="252" text-anchor="middle">'+shortTime(Date.parse(timeOf(p)))+'</text>':'');
+ }).join('');
+ return '<div class="section-head"><div>'+title+'<small>'+esc(account(id)[1])+' · Giờ Việt Nam</small></div>'+
+ '<div class="actions">'+tag(gaps?'Phát hiện '+gaps+' đoạn đứt (thiếu GD)':balances.length?'Số dư liên tục':'Chưa có mốc số dư',gaps||!balances.length?'warn':'ok')+
+ '<button data-zoom="-25" aria-label="Thu nhỏ" '+(zoom===60?'disabled':'')+'>−</button><button data-zoom="reset" aria-label="Đặt lại mức phóng">'+zoom+'%</button><button data-zoom="25" aria-label="Phóng to" '+(zoom===250?'disabled':'')+'>＋</button></div></div>'+
+ '<div class="legend"><span><i style="background:#52c41a"></i>Tiền vào</span><span><i style="background:#ff4d4f"></i>Tiền ra</span><span><i style="background:#faad14"></i>Đoạn đứt</span></div>'+
+ '<div class="chart-wrap" id="timeline-scroll"><svg class="timeline" width="'+width+'" height="262" viewBox="0 0 '+width+' 262" aria-label="Dòng thời gian số dư theo giao dịch">'+grid+lines+nodes+'</svg></div>'+
+ (points.some(p=>p.amountAfter==null)?'<small>Điểm chưa có số dư được đặt ở hàng dưới trục để dễ nhận diện.</small>':'');
+}
+function refreshTimeline(){
+ const panel=$('timeline-card');if(!panel)return;
+ const scroll=$('timeline-scroll')?.scrollLeft||0;
+ panel.innerHTML=timelineMarkup();
+ if($('timeline-scroll'))$('timeline-scroll').scrollLeft=scroll;
+}
+function timelineDetail(r){
+ const cc=account(r.account)[2],display=v=>v==null?'Chưa có dữ liệu':money(v,cc);
+ const fields=role==='maker'?
+  '<form id="timeline-detail-form" data-id="'+r.id+'"><div class="form-grid"><label class="field">Mã giao dịch<input name="external" maxlength="50" value="'+esc(r.external)+'"></label><label class="field">Mã tham chiếu<input name="ref" maxlength="50" value="'+esc(r.ref)+'"></label></div><label class="field">Nội dung<input name="memo" maxlength="120" required value="'+esc(r.memo)+'"></label><p class="error" role="alert"></p><div class="actions form-actions">'+closeButton+'<button class="primary">Lưu thông tin đối soát</button></div></form>':
+  '<dl><dt>Mã giao dịch</dt><dd>'+esc(r.external||'—')+'</dd><dt>Mã tham chiếu</dt><dd>'+esc(r.ref||'—')+'</dd><dt>Nội dung</dt><dd>'+esc(r.memo)+'</dd></dl><div class="actions form-actions">'+closeButton+'</div>';
+ dialog('Chi tiết & Đối soát','<dl><dt>Tài khoản</dt><dd>'+esc(r.account)+'</dd><dt>Thời gian</dt><dd>'+shortTime(Date.parse(timeOf(r)))+' · Giờ Việt Nam</dd><dt>Số tiền</dt><dd>'+cash(r.amount,cc)+'</dd><dt>Số dư trước</dt><dd>'+display(before(r))+'</dd><dt>Số dư sau</dt><dd>'+display(r.amountAfter)+'</dd></dl>'+fields);
+}
+const amountInput=(value,cc)=>value==null?'':String(cc==='RMB'?value/100:value);
+function gapForm(from,to){
+ const cc=account(from.account)[2],lo=Date.parse(timeOf(from)),hi=Date.parse(timeOf(to)),diff=difference(from,to);
+ const midpoint=lo+Math.floor((hi-lo)/2);
+ const prior=db.rows.find(r=>r.status===pending&&r.gap===from.id+':'+to.id);
+ if(prior){detail(prior);return}
+ dialog('Chèn giao dịch bù','<p class="note">'+esc(account(from.account)[1])+' · GD-'+from.id+' → GD-'+to.id+' · '+shortTime(lo)+' đến '+shortTime(hi)+' (giờ Việt Nam)</p>'+
+ '<form id="gap-form" data-from="'+from.id+'" data-to="'+to.id+'"><div class="form-grid">'+
+ '<label class="field">Tài khoản<input value="'+esc(from.account)+'" readonly></label>'+
+ '<label class="field">Thời gian giao dịch<input name="time" type="datetime-local" step="0.001" min="'+localISO(lo)+'" max="'+localISO(hi)+'" value="'+localISO(midpoint)+'" required></label>'+
+ '<label class="field">Chiều tiền<select name="direction">'+options([['in','Tiền vào'],['out','Tiền ra']],diff<0?'out':'in')+'</select></label>'+
+ '<label class="field">Số tiền '+cc+'<input name="amount" inputmode="decimal" value="'+amountInput(diff===null?null:Math.abs(diff),cc)+'" required></label>'+
+ '<label class="field">Số dư trước<input name="before" inputmode="decimal" value="'+amountInput(from.amountAfter,cc)+'" '+(from.amountAfter==null?'':'readonly')+' required></label>'+
+ '<label class="field">Số dư sau<input name="after" inputmode="decimal" value="'+amountInput(before(to),cc)+'" '+(before(to)==null?'':'readonly')+' required></label></div>'+
+ '<label class="field">Nội dung<input name="memo" maxlength="120" value="Bổ sung giao dịch từ đoạn đứt số dư" required></label>'+
+ (diff===null?'<p class="muted">Thiếu mốc số dư. Nhập các giá trị còn thiếu từ chứng từ trước khi trình.</p>':'')+
+ '<p class="error" role="alert"></p><div class="actions form-actions">'+closeButton+'<button class="primary">Trình duyệt giao dịch bù</button></div></form>');
+}
+function submitGap(form,f){
+ const from=txn(form.dataset.from),to=txn(form.dataset.to);
+ const points=timelinePoints(),index=points.findIndex(p=>p.id===from?.id);
+ if(!from||!to||index<0||points[index+1]?.id!==to.id||difference(from,to)===0){error(form,'Đoạn đứt đã thay đổi. Mở lại biểu đồ để kiểm tra.');return}
+ const ms=Date.parse(f.time+'+07:00'),lo=Date.parse(timeOf(from)),hi=Date.parse(timeOf(to));
+ if(!Number.isFinite(ms)||ms<lo||ms>hi){error(form,'Chọn thời gian từ '+shortTime(lo)+' đến '+shortTime(hi)+' (giờ Việt Nam).');return}
+ if(ms===hi){error(form,'Chọn thời điểm trước giao dịch sau để giao dịch bù nằm đúng thứ tự.');return}
+ const cc=account(from.account)[2],read=v=>amountOf(v.trim().replace(',','.'),cc);
+ const n=read(f.amount),previous=read(f.before),next=read(f.after),memo=f.memo.trim();
+ if(!memo||![n,previous,next].every(Number.isSafeInteger)||n<=0){error(form,'Nhập số tiền dương, số dư và nội dung hợp lệ.');return}
+ const amount=n*(f.direction==='out'?-1:1);
+ if(previous+amount!==next||(from.amountAfter!=null&&previous!==from.amountAfter)||(before(to)!=null&&next!==before(to))){
+  error(form,'Số dư trước cộng biến động phải bằng số dư sau và khớp các mốc đã biết.');return;
+ }
+ const gap=from.id+':'+to.id;
+ if(db.rows.some(r=>r.gap===gap&&r.status===pending)){error(form,'Đoạn này đang có giao dịch bù chờ duyệt.');return}
+ const r={id:db.next++,account:from.account,day:localISO(ms).slice(0,10),timeUtc:new Date(ms).toISOString(),amount,amountBefore:previous,amountAfter:next,ref:'',external:'',memo,source:sources[0],links:[sources[0]],status:pending,label:'',customer:'',audit:[],gap};
+ audit(r,'Trình duyệt giao dịch bù giữa GD-'+from.id+' và GD-'+to.id);
+ db.rows.push(r);persist('Đã trình duyệt giao dịch bù.');
+}
+function render(){
+ $('timeline-tooltip').hidden=true;
+ $('view').innerHTML=({'giao-dich':listView,'doi-soat':reconView,'duyet':approvalView,'thong-ke':statsView}[view])();
+}
+function readRoute(){
+ const [id,accountId]=location.hash.slice(1).split('/');view=Object.hasOwn(titles,id)?id:'giao-dich';
+ if(view==='giao-dich'&&account(accountId))Object.assign(list,{account:accountId,page:0,slice:null,q:'',source:'',status:'',from:'',to:''});
+ document.querySelectorAll('.rail a[href^="#"]').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ render();window.scrollTo(0,0);
+}
+function audit(r,text){r.audit.push({actor:actor[role],text})}
+function persist(message){store();if($('dialog').open)$('dialog').close();render();toast(message)}
+function error(f,text){f.querySelector('.error').textContent=text}
+function hasDuplicate(r){
+ return db.rows.some(x=>x.id!==r.id&&x.account===r.account&&x.status===approved&&sameKey(x,r));
+}
+document.addEventListener('submit',async e=>{
+ const form=e.target;
+ if(!['list-filter','approval-filter','stats-filter','recon-form','new-form','classify-form','decision-form','timeline-detail-form','gap-form'].includes(form.id))return;
+ e.preventDefault();const f=Object.fromEntries(new FormData(form));
+ if(form.id==='list-filter'){
+  if(f.from&&f.to&&f.from>f.to){$('list-error').textContent='Ngày kết thúc phải từ ngày bắt đầu trở đi.';return}
+  Object.assign(list,f,{page:0,slice:null});render();return;
+ }
+ if(form.id==='approval-filter'){Object.assign(approval,f);render();return}
+ if(form.id==='gap-form'&&role==='maker'){submitGap(form,f);return}
+ if(form.id==='stats-filter'){
+  const days=(new Date(f.to)-new Date(f.from))/86400000;
+  if(!validDay(f.from)||!validDay(f.to)||days<0||days>366){$('stats-error').textContent='Chọn khoảng ngày hợp lệ, tối đa 366 ngày.';return}
+  Object.assign(stats,f);if(stats.account)stats.cc=account(stats.account)[2];render();return;
+ }
+ if(form.id==='recon-form'){
+  try{
+   if(!f.file.size||f.file.size>1048576)throw Error('Chọn CSV có dữ liệu, dung lượng tối đa 1 MB.');
+   const file=parseStatement(await f.file.text(),f.account);
+   Object.assign(recon,{file,name:f.file.name,account:f.account,error:'',outcome:''});
+  }catch(err){recon.error=err.message}
+  if(view==='doi-soat')render();return;
+ }
+ if(form.id==='new-form'&&role==='maker'){
+  const n=amountOf(f.amount.trim().replace(',','.'),account(f.account)[2]),ref=f.ref.trim(),external=f.external.trim(),memo=f.memo.trim();
+  if(!validDay(f.day)||!Number.isSafeInteger(n)||n<=0||!memo){error(form,'Nhập ngày, nội dung và số tiền dương đúng định dạng nguyên tệ.');return}
+  if(db.rows.some(r=>r.account===f.account&&r.status!==rejected&&sameKey(r,{ref,external}))){error(form,'Mã tham chiếu hoặc mã giao dịch đã tồn tại.');return}
+  const r={id:db.next++,account:f.account,day:f.day,amount:n*(f.direction==='out'?-1:1),ref,external,memo,source:sources[0],links:[sources[0]],status:pending,label:'',customer:'',audit:[]};
+  audit(r,'Tạo và trình duyệt');db.rows.push(r);persist('Đã trình duyệt giao dịch.');return;
+ }
+ const r=txn(form.dataset.id);if(!r)return;
+ if(form.id==='timeline-detail-form'&&role==='maker'){
+  const ref=f.ref.trim(),external=f.external.trim(),memo=f.memo.trim();
+  if(!memo){error(form,'Nhập nội dung giao dịch.');return}
+  if(db.rows.some(x=>x.id!==r.id&&x.account===r.account&&x.status!==rejected&&sameKey(x,{ref,external}))){error(form,'Mã tham chiếu hoặc mã giao dịch đã tồn tại.');return}
+  audit(r,'Cập nhật mã và nội dung từ biểu đồ');Object.assign(r,{ref,external,memo});
+  persist('Đã lưu thông tin đối soát.');return;
+ }
+ if(form.id==='classify-form'&&role==='maker'){
+  audit(r,'Định danh: '+(r.label||'Chưa xác định')+' → '+(f.label||'Chưa xác định')+' · Khách: '+customer(r.customer)+' → '+customer(f.customer));
+  Object.assign(r,{label:f.label,customer:f.customer});persist('Đã lưu phân loại và khách hàng.');return;
+ }
+ if(form.id==='decision-form'&&role==='approver'&&r.status===pending){
+  const reject=e.submitter?.value==='reject';
+  if(reject&&!f.reason.trim()){error(form,'Nhập lý do từ chối.');return}
+  if(!reject&&hasDuplicate(r)){error(form,'Đã có giao dịch cùng mã được ghi nhận. Cần đối soát trước khi duyệt.');return}
+  r.status=reject?rejected:approved;if(!reject&&r.source===sources[3])r.match=true;
+  audit(r,reject?'Từ chối · '+f.reason.trim():'Đã duyệt và ghi nhận');
+  persist(reject?'Đã từ chối giao dịch.':'Đã duyệt và ghi nhận giao dịch.');
+ }
+});
+document.addEventListener('change',e=>{
+ const field=e.target.dataset.inline;
+ if(field&&role==='maker'&&view==='giao-dich'){
+  const r=txn(e.target.dataset.tx),value=e.target.value;
+  if(!r||r[field]===value)return;
+  if(field==='customer')audit(r,'Khách hàng: '+customer(r.customer)+' → '+customer(value));
+  else audit(r,'Định danh: '+(r.label||'Chưa xác định')+' → '+(value||'Chưa xác định'));
+  r[field]=value;store();toast('Đã lưu thay đổi trên dòng.');
+ }
+ if(e.target.id==='outcome'){recon.outcome=e.target.value;render()}
+ if(e.target.id==='recon-account'){Object.assign(recon,{account:e.target.value,file:null,error:'',outcome:''});render()}
+ if(e.target.id==='role'){role=e.target.value;if($('dialog').open)$('dialog').close();render()}
+});
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[data-detail]');
+ if(link){e.preventDefault();detail(txn(link.dataset.detail));return}
+ const point=e.target.closest('[data-point]'),gap=e.target.closest('[data-gap]');
+ if(point){$('timeline-tooltip').hidden=true;timelineDetail(txn(point.dataset.point));return}
+ if(gap&&role==='maker'){
+  const [from,to]=gap.dataset.gap.split(':').map(txn);
+  if(from&&to)gapForm(from,to);
+  return;
+ }
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.zoom){zoom=d.zoom==='reset'?100:Math.min(250,Math.max(60,zoom+Number(d.zoom)));refreshTimeline();return}
+ if(d.action==='close')$('dialog').close();
+ if(d.action==='new'&&role==='maker')createForm();
+ if(d.action==='clear-list'){Object.assign(list,{q:'',account:'',source:'',status:'',page:0,slice:null,from:'',to:''});render()}
+ if(d.page){list.page+=Number(d.page);render()}
+ if(d.detail)detail(txn(d.detail));
+ if(d.approveRow&&role==='approver'){
+  const r=txn(d.approveRow);
+  if(!r||r.status!==pending)return;
+  if(hasDuplicate(r)){b.nextElementSibling.textContent='Đã có giao dịch cùng mã. Cần đối soát trước khi duyệt.';return}
+  r.status=approved;if(r.source===sources[3])r.match=true;
+  audit(r,'Đã duyệt trực tiếp trên danh sách');persist('Đã duyệt GD-'+r.id+'.');
+ }
+ if(d.action==='sample'){Object.assign(recon,{file:parseStatement(sample(recon.account),recon.account),name:'Sao kê mẫu',outcome:'',error:''});render()}
+ if(d.action==='download'){
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+sample(recon.account)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='sao-ke-'+recon.account+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ if(d.recon!==undefined&&role==='maker'){
+  const x=compare().find(z=>z.b?.index===Number(d.recon));
+  if(x&&['missing','matched'].includes(x.kind))reconAction(x);
+ }
+ if(d.confirmRecon!==undefined&&role==='maker'){
+  const x=compare().find(z=>z.b?.index===Number(d.confirmRecon));
+  if(x?.kind==='missing'){
+   const {index,...data}=x.b,r={...data,id:db.next++,account:recon.account,source:sources[3],links:[sources[3]],status:pending,label:'',customer:'',audit:[]};
+   audit(r,'Bổ sung và trình từ '+recon.name);db.rows.push(r);persist('Đã bổ sung giao dịch chờ duyệt.');
+  }
+  if(x?.kind==='matched'){
+   const r=x.r;r.ref||=x.b.ref;r.external||=x.b.external;r.match=true;
+   if(!r.links.includes(sources[3]))r.links.push(sources[3]);
+   audit(r,'Bổ sung thông tin và liên kết '+recon.name);persist('Đã bổ sung mã và xác nhận khớp.');
+  }
+ }
+ if(d.drill!==undefined){
+  const group=grouped(listStatsRows())[Number(d.drill)];
+  if(group){Object.assign(list,{q:'',account:stats.account,source:'',status:approved,page:0,slice:group[1].map(r=>r.id),from:stats.from,to:stats.to});location.hash='giao-dich'}
+ }
+});
+function showTooltip(point,x,y){
+ const r=txn(point.dataset.point),tooltip=$('timeline-tooltip'),cc=account(r.account)[2];
+ const amount=v=>v==null?'Chưa có dữ liệu':new Intl.NumberFormat('en-US',{minimumFractionDigits:cc==='RMB'?2:0}).format(cc==='RMB'?v/100:v)+' '+cc;
+ tooltip.innerHTML='<strong>'+esc(r.external||'#'+r.id)+'</strong><br>'+(r.amount>0?'+':'')+amount(r.amount)+' · '+shortTime(Date.parse(timeOf(r)))+
+  '<br>Số dư sau: '+amount(r.amountAfter);
+ tooltip.hidden=false;
+ tooltip.style.left=Math.max(5,Math.min(innerWidth-tooltip.offsetWidth-6,x+9))+'px';
+ tooltip.style.top=Math.max(5,Math.min(innerHeight-tooltip.offsetHeight-6,y+9))+'px';
+}
+$('view').addEventListener('pointermove',e=>{
+ const point=e.target.closest('[data-point]');
+ if(point)showTooltip(point,e.clientX,e.clientY);else $('timeline-tooltip').hidden=true;
+});
+$('view').addEventListener('pointerleave',()=>{$('timeline-tooltip').hidden=true});
+$('view').addEventListener('focusin',e=>{
+ if(e.target.matches('[data-point]')){const box=e.target.getBoundingClientRect();showTooltip(e.target,box.right,box.bottom)}
+});
+$('view').addEventListener('focusout',()=>{$('timeline-tooltip').hidden=true});
+$('view').addEventListener('keydown',e=>{
+ if(!e.target.matches('[data-point],[data-gap]')||!['Enter',' '].includes(e.key))return;
+ e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+});
+const narrow=matchMedia('(max-width:760px)');
+function syncNav(){$('nav').setAttribute('aria-expanded',String(narrow.matches?document.body.classList.contains('nav-open'):!document.body.classList.contains('collapsed')))}
+function closeNav(){document.body.classList.remove('nav-open');syncNav()}
+$('nav').onclick=()=>{document.body.classList.toggle(narrow.matches?'nav-open':'collapsed');syncNav()};
+$('rail').addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nav-open')){closeNav();$('nav').focus()}});
+narrow.addEventListener('change',closeNav);window.addEventListener('hashchange',readRoute);
+syncNav();readRoute();
+</script>
+</body>
+</html>

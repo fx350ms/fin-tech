@@ -15,6 +15,8 @@ Danh sách nhân viên, vai trò, quyền thao tác, tài khoản, nhóm khách 
 
 Gán vai trò và phạm vi. Xem quyền hiệu lực trước khi lưu. Ghi nhật ký thay đổi quyền.
 
+Hỗ trợ gán người dùng ở cấp tài khoản con theo [MH-33](MH-33-tai-khoan-con-va-phan-bo-giao-dich.md). Quyền hiệu lực kết hợp permission xem tài khoản, số dư và giao dịch với phạm vi con đã cấp.
+
 ## Trạng thái và phản hồi
 
 - Khi chưa có bản ghi trong phạm vi chọn, hiển thị trạng thái trống tương ứng.

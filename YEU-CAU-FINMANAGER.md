@@ -16,7 +16,7 @@ Mọi số dư, dòng tiền và công nợ được trình bày riêng theo ngu
 |---|---|
 | FR-01 | Khai báo ngân hàng, mã hoặc số tài khoản, tên hiển thị, loại tiền, trạng thái và thời điểm bắt đầu theo dõi. Lưu lịch sử khi ngừng theo dõi tài khoản. |
 | FR-02 | Xem số dư từng tài khoản và tổng theo từng loại tiền, kèm thời điểm dữ liệu, nguồn và tình trạng đối soát. Phân biệt số dư ngân hàng đã xác nhận với số dư tính từ dữ liệu đã thu nhận. |
-| FR-03 | Xem số dư tại ngày chọn. Tính từ mốc số dư có nguồn xác nhận gần nhất trước hoặc tại thời điểm cần xem, cộng các biến động đã ghi nhận sau mốc đó. Hiển thị thiếu dữ liệu nếu chưa có mốc hoặc kỳ có khoảng trống. |
+| FR-03 | Xem số dư tại ngày chọn. Dùng sao kê làm mốc chuẩn khi sao kê và notify chênh lệch tại cùng mốc của cùng tài khoản và nguyên tệ. Cộng các biến động đã ghi nhận sau mốc. Hiển thị nguồn, mốc tính và cảnh báo nếu thiếu dữ liệu. |
 | FR-04 | Báo cáo số dư đầu kỳ, tổng phát sinh vào, tổng phát sinh ra và số dư cuối kỳ theo tài khoản và nguyên tệ. Với báo cáo toàn hệ thống, tách dòng tiền với bên ngoài, chuyển nội bộ, phí và giao dịch chưa phân loại. Cho phép mở danh sách giao dịch cấu thành từng chỉ tiêu. |
 | FR-05 | Gắn danh mục thu/chi, nguồn tiền, đối tác hoặc khách hàng, tham chiếu nghiệp vụ và ghi chú cho giao dịch. Giữ trạng thái chưa phân loại để xử lý sau. Cho phép thiết lập quy tắc gợi ý theo nội dung, đối tác hoặc tài khoản và lưu lịch sử xác nhận hoặc sửa. |
 
@@ -30,7 +30,7 @@ Số dư có thể tra cứu bất cứ lúc nào. Độ mới phụ thuộc và
 |---|---|
 | Sao kê ngân hàng | Nhập theo tài khoản và kỳ. Nếu sao kê cung cấp số dư đầu/cuối kỳ hoặc tổng phát sinh, dùng các chỉ tiêu này để kiểm tra độ phủ và biến động. |
 | Excel | Định nghĩa ánh xạ cột theo mẫu. Xem trước dòng hợp lệ, dòng lỗi và dòng nghi trùng. Ghi nhận tài khoản, kỳ, người nhập và kết quả từng dòng. |
-| Thông báo ứng dụng ngân hàng | Tiếp nhận thông báo theo khả năng tích hợp thực tế. Dùng làm tín hiệu ghi nhận sớm, sau đó đối soát với nguồn xác nhận. |
+| Thông báo ứng dụng ngân hàng | Tự động duyệt và ghi nhận giao dịch duy nhất đã xác định đúng tài khoản. Dùng sao kê để đối soát và xác nhận mốc số dư. |
 | API QR | Lưu mã yêu cầu thanh toán và các sự kiện từ nhà cung cấp. Chỉ tạo căn cứ xác nhận tiền về khi API có sự kiện xác nhận thanh toán đáng tin cậy theo hợp đồng tích hợp. |
 
 ### 3.2 Quy trình xử lý
@@ -59,7 +59,7 @@ Số dư có thể tra cứu bất cứ lúc nào. Độ mới phụ thuộc và
 | FR-11 | Xem tổng còn phải thu theo nguyên tệ, chi tiết từng khách hàng và từng khoản nợ. Hiển thị dữ liệu quá hạn khi có hạn thanh toán. Cho biết lần đồng bộ cuối và tình trạng lỗi để người xem đánh giá độ mới. |
 | FR-12 | Liên kết khoản thu ngân hàng với khách hàng hoặc khoản nợ theo mã tham chiếu và nguyên tệ. Đề xuất cho phép một giao dịch phân bổ vào nhiều khoản nợ và một khoản nợ được thanh toán nhiều lần. Cần theo dõi phần chưa phân bổ và tránh sử dụng cùng một khoản tiền hai lần. |
 
-Phạm vi tích hợp công nợ sẽ được phân tích chuyên sâu riêng. Quyền ghi nhận hoặc gửi xác nhận thanh toán về dịch vụ ngoài và quy tắc phân bổ tại FR-12 đang chờ phân tích nghiệp vụ và hợp đồng API. Nếu đồng bộ công nợ thất bại, giữ dữ liệu thành công gần nhất và hiển thị trạng thái cũ.
+Giai đoạn hiện tại chỉ quản lý số dư khách hàng theo FR-18. Tích hợp công nợ, khoản phải thu chi tiết và việc gửi xác nhận thanh toán về dịch vụ ngoài thuộc giai đoạn phân tích chuyên sâu. Các yêu cầu FR-10 đến FR-12 là định hướng cho giai đoạn sau.
 
 ## 6. Người dùng và phân quyền
 
@@ -113,7 +113,7 @@ Nghiệm thu với người dùng chỉ có quyền tài khoản A. Dashboard v�
 
 ## 10. Phạm vi triển khai và nội dung chờ phân tích
 
-**MVP đề xuất** gồm dashboard, quản lý các tài khoản đã khai báo theo nguyên tệ, mốc số dư, nhập sao kê và Excel, phân loại giao dịch, liên kết chuyển nội bộ, đối soát theo kỳ, duyệt hai cấp, chốt và mở lại kỳ, phân quyền chức năng và phạm vi tài khoản. Thông báo ngân hàng và API QR được tích hợp theo từng nguồn sau khi xác định nhà cung cấp và dữ liệu thực tế.
+**MVP đề xuất** gồm dashboard, quản lý tài khoản và số dư theo nguyên tệ, quản lý số dư khách hàng, nhập sao kê và Excel, phân loại giao dịch, liên kết chuyển nội bộ, đối soát theo kỳ, duyệt hai cấp, chốt và mở lại kỳ, phân quyền chức năng và phạm vi tài khoản. Thông báo ngân hàng và API QR được tích hợp theo từng nguồn sau khi xác định nhà cung cấp và dữ liệu thực tế.
 
 **Quyết định đã chốt**
 
@@ -132,8 +132,18 @@ Nghiệm thu với người dùng chỉ có quyền tài khoản A. Dashboard v�
 
 ## 12. Quản lý bảng giá đổi tệ
 
-**FR-19** — Tạo và sửa bảng giá theo mã, tên và các dòng chi tiết. Mỗi dòng có khoảng Từ–Đến và mức giá cho Thẻ nhanh, Ali Việt, Wechat, Ali Trung, TTH, 1688 DN. Lưu từng dòng riêng và chặn khoảng chồng lấn trong cùng bảng giá. Cho phép gán bảng giá cho khách theo quyền, hỗ trợ lọc mã hoặc tên, trạng thái gán và xem bảng giá hiện hành của từng khách. Xem [đặc tả MH-27](dac-ta/man-hinh/MH-27-quan-ly-bang-gia-doi-te.md).
+**FR-19** — Tạo và sửa bảng giá đổi RMB sang VND theo mã, tên và các dòng chi tiết. Mỗi dòng có khoảng số tiền Từ–Đến bằng RMB và tỷ giá VND/RMB cho Thẻ nhanh, Ali Việt, Wechat, Ali Trung, TTH, 1688 DN. Lưu từng dòng riêng và chặn khoảng chồng lấn trong cùng bảng giá. Cho phép gán bảng giá cho khách theo quyền, hỗ trợ lọc mã hoặc tên, trạng thái gán và xem bảng giá hiện hành của từng khách. Xem [đặc tả MH-28](dac-ta/man-hinh/MH-28-tao-sua-bang-gia-doi-te.md).
 
 ## 13. Cấu hình và nghiệp vụ theo tài khoản
 
 **FR-20** — Mỗi tài khoản có mã, tên, mã ngân hàng, tên ngân hàng, số dư theo nguyên tệ và lần cập nhật. Cho phép cấu hình kênh gửi thông báo giao dịch và nguồn API đối tác nhận dữ liệu theo tài khoản. Từ hồ sơ tài khoản, người có quyền có thể xem lịch sử, nhập sao kê để đối soát chênh lệch và thêm giao dịch thủ công. Xem [MH-02 Quản lý tài khoản](dac-ta/man-hinh/MH-02-tai-khoan.md).
+
+**FR-21** — Một hồ sơ tài khoản gốc quản lý được nhiều tài khoản phụ cùng ngân hàng, mỗi số có lịch sử và số dư riêng. Nhận diện số tài khoản từ notify, kể cả số che đã được ánh xạ. Notify thiếu số được tự gán khi cấu hình của điện thoại và ứng dụng ngân hàng chỉ có một số tài khoản. Các trường hợp chưa xác định được đưa vào hàng chờ. Quản trị viên cấp quyền theo từng tài khoản phụ. Tổng hợp tính một lần trên mỗi số ngân hàng độc lập và theo nguyên tệ. Xem [MH-33](dac-ta/man-hinh/MH-33-tai-khoan-con-va-phan-bo-giao-dich.md).
+
+**FR-22** — Quản lý danh mục định danh nghiệp vụ. Cấu hình định danh mặc định theo tài khoản và theo chiều tiền vào/ra. Giao dịch thiếu mặc định hiển thị **Chưa xác định**. Hỗ trợ đổi định danh và thêm nhanh theo permission, có nhật ký. Xem [MH-34](dac-ta/man-hinh/MH-34-quan-ly-dinh-danh-giao-dich.md).
+
+## 14. Giao dịch, duyệt và thống kê
+
+**FR-23** — Thu nhận giao dịch từ thao tác tạo trên hệ thống, API ngân hàng, notify điện thoại và Excel sao kê. Giao dịch API/notify xác định đúng tài khoản và được xác định là duy nhất sẽ tự động duyệt, ghi nhận và cập nhật số dư. Kiểm tra trùng dựa trên thời gian, số tiền theo chiều, số dư sau giao dịch và mã giao dịch nếu có. Giao dịch nhập tay hoặc bổ sung từ sao kê cần duyệt. Đối soát phát hiện giao dịch thừa, thiếu hoặc sai, hỗ trợ bổ sung mã, xóa giao dịch sai hoặc thêm giao dịch mới. Duyệt thủ công và xóa giao dịch yêu cầu permission riêng và phạm vi tài khoản. Xem [MH-04](dac-ta/man-hinh/MH-04-giao-dich.md), [MH-31](dac-ta/man-hinh/MH-31-doi-soat-sao-ke-tai-khoan.md) và [MH-35](dac-ta/man-hinh/MH-35-duyet-giao-dich.md).
+
+**FR-24** — Phân loại giao dịch và xác định khách hàng theo quyền. Thống kê theo khách hàng, phân loại, loại giao dịch và nguồn. Báo cáo tách nguyên tệ, truy được giao dịch cấu thành và tính mỗi giao dịch chuẩn một lần trong tổng chung. Xem [MH-36](dac-ta/man-hinh/MH-36-thong-ke-giao-dich.md).

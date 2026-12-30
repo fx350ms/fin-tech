@@ -724,7 +724,8 @@
         {
           id: "vcb",
           bank: "VCB",
-          name: "Vietcombank",
+          name: "VCB TUNG",
+          ledger: "VCB-TUNG",
           tail: "8024",
           cc: "VND",
           open: 150000000,
@@ -733,9 +734,10 @@
         },
         {
           id: "tcb",
-          bank: "TCB",
-          name: "Techcombank",
-          tail: "6147",
+          bank: "VPB",
+          name: "VPBank 25****88",
+          ledger: "VPB-8801",
+          tail: "2588",
           cc: "VND",
           open: 70000000,
           debt: 10400000,
@@ -743,9 +745,10 @@
         },
         {
           id: "mb",
-          bank: "MB",
-          name: "MB Bank",
-          tail: "3256",
+          bank: "VPB",
+          name: "VPBank 09****01",
+          ledger: "VPB-0901",
+          tail: "0901",
           cc: "VND",
           open: 38000000,
           debt: 6800000,
@@ -849,6 +852,7 @@
       const overviewFilter = defaultFilter();
       const moduleLoads = new WeakMap();
       let toastTimer,
+        selectedAccountId = "",
         draggedId = "",
         moveId = "";
       const pageSize = 5;
@@ -977,8 +981,10 @@
                     metric("Giao dịch đến", ins.length),
                     metric("Giao dịch đi", outs.length),
                     metric("Giao dịch nội bộ", tt.length),
+                    metric("Tổng số giao dịch", rr.length, "hero"),
+                    metric("Tổng số tiền giao dịch", money(sum(rr, (r) => Math.abs(r.amount)), cc)),
                     metric(
-                      "Tiền đã chuyển vào",
+                      "Tổng thu",
                       money(
                         sum(ins, (r) => r.amount),
                         cc,
@@ -986,7 +992,7 @@
                       "green",
                     ),
                     metric(
-                      "Tiền đã chuyển ra",
+                      "Tổng chi",
                       money(-sum(outs, (r) => r.amount), cc),
                       "red",
                     ),
@@ -1003,24 +1009,39 @@
         );
       }
       function accountCards() {
+        const active = account(selectedAccountId);
         return (
           '<div class="accounts">' +
           accounts
             .map(
               (a) =>
-                '<div class="account"><span class="bank">' +
+                '<button type="button" class="account" data-focus-account="' + a.id + '" aria-pressed="' + (a === active) + '"><span class="bank">' +
                 a.bank +
                 "</span>" +
                 a.name +
-                "<br><small>···· " +
-                a.tail +
+                "<br><small>" +
+                a.ledger +
                 "</small><strong>" +
                 money(balance(a, balanceDate), a.cc) +
-                "</strong></div>",
+                "</strong></button>",
             )
             .join("") +
-          "</div>"
+          "</div>" + (active ? accountDetail(active) : "")
         );
+      }
+      function accountDetail(a) {
+        const list = scopedRows({...overviewFilter, ids: [a.id]}).sort((x, y) => y.day.localeCompare(x.day) || y.key.localeCompare(x.key));
+        const incoming = sum(list, (r) => Math.max(0, r.amount));
+        const outgoing = sum(list, (r) => Math.max(0, -r.amount));
+        return '<div style="margin-top:13px"><div class="panel-head"><div><h3>' + a.name +
+          '</h3><small>Từng số tài khoản · Kỳ 06/2026</small></div><a class="primary" style="padding:7px 10px;border-radius:7px" href="prototype-giao-dich.html#giao-dich/' + a.ledger +
+          '">Danh sách &amp; dòng thời gian ↗</a></div><div class="metrics">' +
+          metric("Số dư cuối kỳ", money(balance(a, balanceDate), a.cc), "hero") +
+          metric("Tổng số giao dịch", list.length) + metric("Tổng số tiền giao dịch", money(incoming + outgoing, a.cc)) +
+          metric("Tổng thu", money(incoming, a.cc), "green") + metric("Tổng chi", money(outgoing, a.cc), "red") +
+          '</div><div class="table-wrap" style="margin-top:9px"><table class="mobile"><thead><tr><th scope="col">Ngày</th><th scope="col">Nội dung</th><th scope="col">Biến động</th></tr></thead><tbody>' +
+          list.slice(0, 5).map((r) => '<tr><td data-label="Ngày">' + dayText(r.day) + '</td><td data-label="Nội dung">' + escapeHtml(r.memo) + '</td><td data-label="Biến động">' + money(r.amount, a.cc) + '</td></tr>').join("") +
+          '</tbody></table></div></div>';
       }
       function allocation() {
         return (
@@ -1052,7 +1073,7 @@
                         '<div><i class="dot" style="background:' +
                         a.color +
                         '"></i>' +
-                        a.name +
+                        a.name + " · " + money(a.value, cc) +
                         " <b>" +
                         new Intl.NumberFormat("vi-VN", {
                           maximumFractionDigits: 1,
@@ -1643,6 +1664,11 @@
           }
         }
         if (b.dataset.module) change(b.dataset.module, b.dataset.action);
+        if (b.dataset.focusAccount) {
+          selectedAccountId = selectedAccountId === b.dataset.focusAccount ? "" : b.dataset.focusAccount;
+          loadModule("accounts");
+          $("accounts").querySelector('[data-focus-account="' + b.dataset.focusAccount + '"]').focus();
+        }
         if (b.dataset.detail) showDetail(b.dataset.detail);
         if (b.dataset.page) {
           filters[b.dataset.page].page += +b.dataset.delta;

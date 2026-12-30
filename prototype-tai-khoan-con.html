@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinManager · Tài khoản con và định danh giao dịch</title>
+<style>
+:root{--nav:#111e33;--ink:#14243a;--muted:#53647a;--line:#dfe6f0;--bg:#f2f5fa;--blue:#234fe4;--green:#08785a;--red:#b72f45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}button,input,select,.btn{border:1px solid var(--line);border-radius:7px;background:#fff;padding:7px 10px;min-height:36px}
+button,select{cursor:pointer}button:hover,.btn:hover{border-color:var(--blue);color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #4169ff;outline-offset:2px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none!important}.primary,.primary:hover{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#183ab7}
+h1,h2,h3,p{margin:0}h1{font-size:29px;line-height:1.2;letter-spacing:-.6px}h2{font-size:17px}h3{font-size:14px}small,.muted{color:var(--muted)}
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}.rail{background:var(--nav);color:#d3dded;padding:22px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:9px;padding:0 7px 20px;color:white;font-size:20px;font-weight:750}.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#3158ee}
+.nav-label{color:#a3b5ce;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:17px 8px 6px}.rail a{display:block;padding:9px 10px;color:#d3dded;border-radius:7px;margin:3px 0}.rail a[aria-current]{background:#2c4cc4;color:white}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:9px;padding:11px 20px;border-bottom:1px solid var(--line);background:#fff}.top strong{flex:1}
+main{padding:21px;max-width:1540px;margin:auto}.header,.section-head,.actions,.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.header,.section-head{justify-content:space-between}.header{margin-bottom:14px}.header p{margin-top:4px}.section-head{margin-bottom:9px}
+.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px;margin-bottom:12px}.workspace{display:grid;grid-template-columns:minmax(190px,.95fr) minmax(0,3fr);gap:12px;align-items:start}
+.account-list{display:grid;gap:7px}.account-link{display:block;padding:8px 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink);overflow-wrap:anywhere}.account-link:hover,.account-link[aria-current]{border-color:#91a8fa;background:#edf2ff;text-decoration:none}.account-link strong,.account-link small{display:block}.child-link{margin-left:12px}
+.tabs{display:flex;gap:4px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:11px}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap}.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:650}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9efff;color:#2649bd;font-size:12px}.tag.ok{background:#e5f5ed;color:var(--green)}.tag.warn{background:#fff0d9;color:#874900}
+.metrics,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metrics{margin-bottom:11px}.metric{border:1px solid var(--line);border-radius:8px;background:#f8faff;padding:9px}.metric strong{display:block;font-size:17px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:8px;border-bottom:1px solid #eaf0f6;text-align:left}th{background:#f5f7fb;color:#43536b;font-size:12px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.positive{color:var(--green)}.negative,.error{color:var(--red)}.error{margin-top:5px}.error:empty{display:none}.empty,.note{padding:10px;color:var(--muted)}.empty{text-align:center}.note{background:#eff4ff;border-radius:7px;margin:8px 0}
+.field{display:grid;gap:3px;margin-bottom:8px}.field input,.field select{min-width:0;width:100%}.checks{display:flex;gap:10px;flex-wrap:wrap}.checks label{display:flex;gap:5px;align-items:center}.checks input{min-height:auto}
+.form-actions{justify-content:flex-end;margin-top:10px}.filters{margin:8px 0}
+dialog{width:540px;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:16px;box-shadow:0 20px 65px #101c383a}dialog h2{margin-bottom:10px}dialog::backdrop{background:#101c386f}
+.toast{position:fixed;bottom:17px;right:17px;z-index:5;background:#132238;color:#fff;padding:8px 12px;border-radius:8px}.toast:empty{display:none}
+@media(max-width:900px){.shell{grid-template-columns:156px minmax(0,1fr)}.workspace{grid-template-columns:1fr}.account-list{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.child-link{margin-left:0}}
+@media(max-width:620px){.shell{display:block}.rail{position:static;height:auto;padding:8px 10px}.rail .brand,.rail .nav-label{display:none}.rail a{display:inline-block}.top{padding:8px 10px}main{padding:12px}.card{padding:10px}.form-grid{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <aside class="rail" aria-label="Điều hướng"><div class="brand"><span class="logo" aria-hidden="true">F</span>FinManager</div><div class="nav-label">Tài khoản và dòng tiền</div><a href="prototype-tai-khoan.html">▤ Quản lý tài khoản</a><a id="nav-accounts" href="#tai-khoan-con">↳ Tài khoản con</a><div class="nav-label">Giao dịch</div><a id="nav-labels" href="#dinh-danh">≡ Định danh giao dịch</a></aside>
+ <div><header class="top"><strong>FinManager</strong><span class="tag">Dữ liệu mô phỏng</span><label>Góc nhìn <select id="actor" aria-label="Góc nhìn người dùng"></select></label></header><main id="view"></main></div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"><h2 id="dialog-title"></h2><div id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normal=v=>String(v??'').trim().toLocaleLowerCase('vi');
+const money=n=>new Intl.NumberFormat('vi-VN').format(n)+' VND';
+const channels=['SePay','VietQR','Tingee','VPBank App'];
+const users=[['admin','Chủ hệ thống'],['tung','Nhân viên Tùng'],['linh','Nhân viên Linh']];
+const key='finmanager-child-and-label-v1';
+function seed(){
+ return {parents:[{id:1,name:'VCB TUNG',code:'VCB',number:'8024',opening:25000000},{id:2,name:'ACB',code:'ACB',number:'3781',opening:18000000}],
+  children:[
+   {id:1,parent:1,name:'VCB TUNG · Tài khoản số đẹp',code:'VCB-TUNG',opening:5000000,users:['tung'],in:1,out:3,map:{SePay:'VA-8024-TUNG'}},
+   {id:2,parent:1,name:'VCB TUNG · Tài khoản vay',code:'VCB-LINH',opening:3500000,type:'loan',users:['linh'],in:null,out:null,map:{SePay:'VA-8024-LINH'}},
+   {id:3,parent:2,name:'ACB TUNG',code:'ACB-TUNG',opening:4000000,users:['tung'],in:2,out:null,map:{VietQR:'VA-3781-TUNG'}}
+  ],
+  labels:[{id:1,code:'VC',name:'Vận chuyển',note:'',active:true},{id:2,code:'TTH',name:'Thanh toán hộ',note:'',active:true},{id:3,code:'CNB',name:'Chuyển nội bộ',note:'Chờ ghép hai đầu để xác nhận chuyển nội bộ.',active:true}],
+  transactions:[
+   {id:1,parent:1,child:1,source:'SePay',ref:'SP-1001',external:'VA-8024-TUNG',amount:850000,day:'2026-06-23',memo:'Khách thanh toán vận chuyển',label:1,origin:'Mặc định',reason:'',audit:[]},
+   {id:2,parent:1,child:null,source:'SePay',ref:'SP-1002',external:'',amount:500000,day:'2026-06-24',memo:'Khách nộp tiền',label:null,origin:'',reason:'Notify thiếu định danh con',audit:[]},
+   {id:3,parent:1,child:2,source:'SePay',ref:'SP-1003',external:'VA-8024-LINH',amount:1200000,day:'2026-06-24',memo:'Thu theo đơn hàng',label:null,origin:'',reason:'',audit:[]},
+   {id:4,parent:1,child:1,source:'SePay',ref:'SP-1004',external:'VA-8024-TUNG',amount:-350000,day:'2026-06-25',memo:'Điều chuyển tiền',label:3,origin:'Mặc định',reason:'',audit:[]},
+   {id:5,parent:2,child:3,source:'VietQR',ref:'VQ-2001',external:'VA-3781-TUNG',amount:2400000,day:'2026-06-25',memo:'Khách chuyển tiền hộ',label:2,origin:'Mặc định',reason:'',audit:[]}
+  ],nextChild:4,nextTx:6,nextLabel:4};
+}
+let db=seed(),actor='admin',parentId=1,childId=null,tab='history',timer,dialogState=null;
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.parents&&saved?.children&&saved?.labels&&saved?.transactions)db=saved}catch{}
+if(db.parents[0]?.name==='Vietcombank')db.parents[0].name='VCB TUNG';
+if(!db.parents.some(p=>p.code==='VPB')){
+ db.parents.push({id:3,name:'Hồ sơ VPBank',code:'VPB',number:'',opening:null});
+ for(const mask of ['25****88','09****01']){
+  db.children.push({id:db.nextChild++,parent:3,name:'VPBank '+mask,code:mask,opening:null,users:['tung'],in:null,out:null,map:{'VPBank App':mask}});
+ }
+}
+const search={q:'',status:''};
+const parent=id=>db.parents.find(x=>x.id===id);
+const child=id=>db.children.find(x=>x.id===id);
+const label=id=>db.labels.find(x=>x.id===id);
+const tx=id=>db.transactions.find(x=>x.id===id);
+const isAdmin=()=>actor==='admin';
+const canSeeChild=c=>!!c&&(isAdmin()||c.users.includes(actor));
+const canSeeTx=t=>!!t&&(isAdmin()||canSeeChild(child(t.child)));
+const currentChild=()=>canSeeChild(child(childId))?child(childId):null;
+const txForParent=id=>db.transactions.filter(t=>t.parent===id);
+const total=xs=>xs.reduce((n,t)=>n+t.amount,0);
+function accountBalance(c,rows){
+ const snapshot=rows.filter(t=>t.snapshotFor===c.id&&Number.isSafeInteger(t.reportedBalance)).sort((a,b)=>b.id-a.id)[0];
+ if(snapshot)return {amount:snapshot.reportedBalance+total(rows.filter(t=>t.id>snapshot.id)),observed:snapshot};
+ return {amount:c.opening===null?null:c.opening+total(rows)};
+}
+const balanceText=n=>n===null?'Chưa có dữ liệu':money(n);
+const date=s=>s.split('-').reverse().join('/');
+const stamp=()=>new Date().toISOString();
+const uid=v=>Number(v)||null;
+const options=(xs,v)=>xs.map(([id,text])=>'<option value="'+esc(id)+'" '+(String(id)===String(v??'')?'selected':'')+'>'+esc(text)+'</option>').join('');
+const tag=(s,k='')=>'<span class="tag '+k+'">'+esc(s)+'</span>';
+const cash=n=>'<span class="'+(n<0?'negative':'positive')+'">'+(n>0?'+':'')+money(n)+'</span>';
+const backButton='<button type="button" data-action="close">Đóng</button>';
+function store(){try{localStorage.setItem(key,JSON.stringify(db))}catch{}}
+function notify(message){$('toast').textContent=message;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2600)}
+function table(head,rows){
+ return rows.length?'<div class="table-wrap"><table><thead><tr>'+head.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="empty">Không có dữ liệu trong phạm vi đã chọn.</p>';
+}
+function header(title,subtitle,buttons=''){return '<div class="header"><div><h1>'+esc(title)+'</h1><p class="muted">'+esc(subtitle)+'</p></div><div class="actions">'+buttons+'</div></div>'}
+function metric(name,value){return '<div class="metric"><small>'+name+'</small><strong>'+value+'</strong></div>'}
+function selectLabel(value){
+ const current=label(value);
+ return options([['','Chưa xác định'],...db.labels.filter(x=>x.active||x.id===value).map(x=>[x.id,x.name+(x.active?'':' · Đã ngừng')])],current?.id);
+}
+function navigate(){
+ const catalog=location.hash==='#dinh-danh';
+ for(const [id,on] of [['nav-labels',catalog],['nav-accounts',!catalog]]){
+  if(on)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
+ }
+ render();
+}
+function render(){
+ $('view').innerHTML=location.hash==='#dinh-danh'?catalogView():accountView();
+}
+function accountView(){
+ const visible=db.children.filter(canSeeChild),c=currentChild();
+ const p=parent(c?.parent||parentId);
+ const parents=db.parents.filter(x=>isAdmin()||visible.some(y=>y.parent===x.id));
+ const menu=parents.map(x=>(isAdmin()?'<button class="account-link" data-parent="'+x.id+'" '+(!c&&parentId===x.id?'aria-current="true"':'')+'><strong>'+esc(x.name)+'</strong><small>'+x.code+(x.number?' · •••• '+x.number:'')+'</small></button>':'<small>'+esc(x.name)+'</small>')+
+  visible.filter(y=>y.parent===x.id).map(y=>'<button class="account-link child-link" data-child="'+y.id+'" '+(c?.id===y.id?'aria-current="true"':'')+'><strong>'+esc(y.name)+'</strong><small>'+esc(y.code)+'</small></button>').join('')).join('');
+ const buttons=isAdmin()?'<button data-action="notify">Mô phỏng notify</button><button data-action="vp-notify">Phân tích tin VPBank</button><button class="primary" data-action="new-child">＋ Thêm tài khoản phụ</button>':'';
+ return header('Tài khoản con','Theo dõi giao dịch theo tài khoản, phân bổ notify và thiết lập định danh',buttons)+
+ '<div class="workspace"><section class="card"><div class="section-head"><h2>Tài khoản ngân hàng</h2></div><div class="account-list">'+menu+'</div></section>'+
+ '<div>'+(c?childView(c,p):isAdmin()&&p?parentView(p):'<section class="card"><p class="empty">Chọn một tài khoản con được cấp quyền.</p></section>')+'</div></div>';
+}
+function parentView(p){
+ const rows=txForParent(p.id),pending=rows.filter(t=>t.child===null&&!t.direct);
+ const balances=db.children.filter(c=>c.parent===p.id&&c.type!=='loan').map(c=>accountBalance(c,rows.filter(t=>t.child===c.id)).amount).filter(n=>n!==null);
+ const direct=p.opening===null?null:p.opening+total(rows.filter(t=>t.direct));
+ if(direct!==null)balances.push(direct);
+ return '<section class="card"><div class="section-head"><div><h2>'+esc(p.name)+'</h2><small>'+p.code+(p.number?' · •••• '+p.number:'')+' · VND</small></div>'+tag('Hồ sơ gốc')+'</div>'+
+ '<div class="metrics">'+metric('Số dư tài khoản gốc',balanceText(direct))+metric('Tổng số dư đã biết trong hồ sơ',balanceText(balances.length?balances.reduce((a,b)=>a+b,0):null))+metric('Chưa xác định số tài khoản',pending.length+' giao dịch')+'</div>'+
+ '<div class="tabs"><button data-tab="history" aria-pressed="'+(tab==='history')+'">Lịch sử giao dịch</button><button data-tab="queue" aria-pressed="'+(tab==='queue')+'">Chưa xác định tài khoản con ('+pending.length+')</button></div>'+
+ (tab==='queue'?transactionTable(pending,true):transactionTable(rows))+'</section>';
+}
+function childView(c,p){
+ const rows=txForParent(p.id).filter(x=>x.child===c.id),balance=accountBalance(c,rows);
+ return '<section class="card"><div class="section-head"><div><h2>'+esc(c.name)+'</h2><small>'+esc(c.code)+' · '+esc(p.name)+' · VND</small></div>'+tag('Tài khoản con')+'</div>'+
+ '<div class="metrics">'+metric(c.type==='loan'?'Số dư tài khoản vay':'Số dư tài khoản phụ',balanceText(balance.amount))+metric('Giao dịch đã xác định',rows.length)+'</div>'+
+ (balance.observed?'<p class="note">Mốc số dư theo notify: '+money(balance.observed.reportedBalance)+' · '+esc(new Date(balance.observed.received).toLocaleString('vi-VN'))+' (thời điểm tiếp nhận)</p>':'')+
+ (isAdmin()?'<div class="tabs"><button data-tab="history" aria-pressed="'+(tab==='history')+'">Lịch sử giao dịch</button><button data-tab="settings" aria-pressed="'+(tab==='settings')+'">Cấu hình và người dùng</button></div>':'<h3>Lịch sử giao dịch</h3>')+
+ (tab==='settings'&&isAdmin()?childForm(c):transactionTable(rows))+'</section>';
+}
+function transactionTable(rows,queue=false){
+ const columns=['Ngày','Tham chiếu / nguồn','Tài khoản con','Số tiền',queue?'Lý do':'Định danh',''];
+ return table(columns,rows.slice().sort((a,b)=>b.day.localeCompare(a.day)||b.id-a.id).map(t=>[
+  date(t.day)+(t.received?'<br><small>Tiếp nhận</small>':''),'<strong>'+esc(t.ref)+'</strong><br><small>'+esc(t.source)+' · '+esc(t.memo)+'</small>',t.direct?tag('Tài khoản gốc'):t.child?esc(child(t.child)?.name):tag('Chưa xác định','warn'),
+  cash(t.amount),queue?esc(t.reason)+(t.external?'<br><small>Mã nhận: '+esc(t.external)+'</small>':''):tag(label(t.label)?.name||'Chưa xác định',t.label?'ok':'warn')+(t.origin?' <small>'+esc(t.origin)+'</small>':''),
+  '<div class="actions"><button data-tx="'+t.id+'">Xem</button>'+(isAdmin()&&!t.direct?'<button data-allocate="'+t.id+'">'+(t.child?'Đổi phân bổ':'Phân bổ')+'</button>':'')+'</div>'
+ ]));
+}
+function childForm(c){
+ const parentOptions=db.parents.map(p=>[p.id,p.code+' · '+p.name]);
+ return '<form id="child-form" data-id="'+(c?.id||'')+'"><div class="form-grid"><label class="field">Tài khoản cha<select name="parent" '+(c?'disabled':'')+'>'+options(parentOptions,c?.parent||parentId)+'</select></label>'+
+ '<label class="field">Mã tài khoản con<input name="code" maxlength="30" required value="'+esc(c?.code)+'"></label><label class="field">Tên tài khoản con<input name="name" maxlength="80" required value="'+esc(c?.name)+'"></label>'+
+ '<label class="field">Định danh tiền vào<select name="in">'+selectLabel(c?.in)+'</select></label><label class="field">Định danh tiền ra<select name="out">'+selectLabel(c?.out)+'</select></label></div>'+
+ '<h3>Ánh xạ định danh trong notify</h3><div class="form-grid">'+channels.map(s=>'<label class="field">'+s+'<input name="'+s+'" maxlength="90" value="'+esc(c?.map[s])+'" placeholder="Mã tài khoản con đối tác gửi"></label>').join('')+
+ '</div><h3>Người dùng được gán</h3><div class="checks">'+users.slice(1).map(([id,name])=>'<label><input type="checkbox" name="user" value="'+id+'" '+(c?.users.includes(id)?'checked':'')+'> '+name+'</label>').join('')+'</div>'+
+ '<p class="error" role="alert"></p><div class="actions form-actions">'+(!c?backButton:'')+'<button class="primary">Lưu tài khoản con</button></div></form>';
+}
+function catalogView(){
+ const q=normal(search.q),rows=db.labels.filter(l=>(!q||normal(l.code+' '+l.name).includes(q))&&(!search.status||String(l.active)===search.status));
+ return header('Định danh giao dịch','Quản lý danh mục dùng cho giao dịch và mặc định theo tài khoản',isAdmin()?'<button class="primary" data-action="new-label">＋ Thêm định danh</button>':'')+
+ '<section class="card"><h2>Danh sách định danh</h2><form id="catalog-filter" class="filters"><label>Mã hoặc tên <input name="q" value="'+esc(search.q)+'"></label>'+
+ '<label>Trạng thái <select name="status">'+options([['','Tất cả'],['true','Đang sử dụng'],['false','Ngừng sử dụng']],search.status)+'</select></label><button>Lọc</button></form>'+
+ table(['Mã','Tên định danh','Mô tả','Trạng thái',...(isAdmin()?['']:[])],rows.map(l=>[
+  esc(l.code),'<strong>'+esc(l.name)+'</strong>',esc(l.note||'—'),tag(l.active?'Đang sử dụng':'Ngừng sử dụng',l.active?'ok':'warn'),...(isAdmin()?['<button data-edit-label="'+l.id+'">Sửa</button>'] : [])
+ ]))+'</section>';
+}
+function open(title,body,state=null){
+ dialogState=state;$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal();
+}
+function close(){$('dialog').close();dialogState=null}
+function error(form,message){form.querySelector('.error').textContent=message}
+function labelForm(l,txId){
+ open(l?'Sửa định danh':txId?'Thêm nhanh định danh':'Thêm định danh','<form id="label-form" data-id="'+(l?.id||'')+'"><div class="form-grid"><label class="field">Mã định danh<input name="code" maxlength="25" required value="'+esc(l?.code)+'"></label><label class="field">Tên định danh<input name="name" maxlength="70" required value="'+esc(l?.name)+'"></label></div>'+
+ '<label class="field">Mô tả<input name="note" maxlength="140" value="'+esc(l?.note)+'"></label><label class="checks"><input type="checkbox" name="active" '+(l?.active!==false?'checked':'')+'> Đang sử dụng</label>'+
+ '<p class="error" role="alert"></p><div class="actions form-actions">'+(txId?'<button type="button" data-return-tx="'+txId+'">Quay lại</button>':backButton)+'<button class="primary">Lưu định danh</button></div></form>',{txId});
+}
+function editableTx(t,draft=t.label){
+ const audit=t.audit.length?'<h3>Lịch sử thay đổi</h3>'+table(['Thời điểm','Nội dung'],t.audit.slice().reverse().map(e=>[esc(new Date(e.at).toLocaleString('vi-VN')),esc(e.text)])):'';
+ const change=isAdmin()?'<form id="tx-label-form" data-id="'+t.id+'"><label class="field">Định danh<select name="label">'+selectLabel(draft)+'</select></label><p class="error" role="alert"></p><div class="actions"><button type="button" data-quick-label="'+t.id+'">＋ Thêm nhanh</button><button class="primary">Áp dụng định danh</button></div></form>':'';
+ open('Chi tiết giao dịch','<p><strong>'+esc(t.ref)+'</strong> · '+esc(t.source)+' · '+date(t.day)+'</p><p>'+esc(t.memo)+' · '+cash(t.amount)+'</p>'+
+ '<p class="note">'+esc(child(t.child)?.name||'Chưa xác định tài khoản con')+' · '+esc(label(t.label)?.name||'Chưa xác định định danh')+'</p>'+change+audit+'<div class="actions form-actions">'+backButton+'</div>',{txId:t.id});
+}
+function allocateForm(t){
+ const candidates=db.children.filter(c=>c.parent===t.parent);
+ open(t.child?'Đổi phân bổ':'Phân bổ giao dịch','<p class="note">'+esc(t.ref)+' · '+cash(t.amount)+' · '+esc(parent(t.parent).name)+'</p><form id="allocate-form" data-id="'+t.id+'"><label class="field">Tài khoản con<select name="child" required>'+options([['','Chọn tài khoản con'],...candidates.map(c=>[c.id,c.name])],t.child)+'</select></label><label class="field">Lý do<input name="reason" maxlength="120" required></label><p class="error" role="alert"></p><div class="actions form-actions">'+backButton+'<button class="primary">Xác nhận phân bổ</button></div></form>');
+}
+function notifyForm(){
+ open('Mô phỏng nhận notify','<p class="note">Khi tin thiếu số tài khoản, chỉ tự gán nếu nguồn nhận được cấu hình đúng một số. Gửi lại cùng mã nguồn, hồ sơ và tham chiếu chỉ ghi nhận một lần.</p><div class="actions" style="margin-bottom:8px"><button data-preset="known">VCB TUNG</button><button data-preset="unknown">VCB · Thiếu số</button><button data-preset="out">VCB TUNG · tiền ra</button><button data-preset="acb">ACB TUNG</button><button data-preset="acb-single">ACB · Thiếu số</button></div>'+
+ '<form id="notify-form"><div class="form-grid"><label class="field">Tài khoản cha<select name="parent">'+options(db.parents.map(p=>[p.id,p.name]),parentId)+'</select></label>'+
+ '<label class="field">Nguồn<select name="source">'+options(channels.map(s=>[s,s]),'SePay')+'</select></label><label class="field">Mã giao dịch nguồn<input name="ref" maxlength="80" required></label>'+
+ '<label class="field">Mã con trong notify<input name="external" maxlength="90"></label><label class="field">Chiều tiền<select name="direction"><option value="in">Tiền vào</option><option value="out">Tiền ra</option></select></label>'+
+ '<label class="field">Số tiền VND<input name="amount" inputmode="numeric" maxlength="12" required></label></div><label class="field">Nội dung<input name="memo" maxlength="120" required></label><p class="error" role="alert"></p><div class="actions form-actions">'+backButton+'<button class="primary">Nhận notify</button></div></form>');
+}
+const vpSamples={
+ first:'+ 2,000 ₫\nTài khoản: 25****88\nSố dư: 5,000 ₫\nKhách chuyển tiền',
+ second:'+ 2,000 ₫\nTài khoản: 09****01\nSố dư: 32,100 ₫\nKhách chuyển tiền'
+};
+function vpForm(){
+ open('Phân tích tin VPBank','<div class="actions"><button data-vp="first">Mẫu 25****88</button><button data-vp="second">Mẫu 09****01</button></div>'+
+ '<p class="note">Mẫu dùng thời điểm tiếp nhận. Nhập mã sự kiện nguồn nếu có, để nhận biết sự kiện gửi lại.</p>'+
+ '<form id="vp-form"><label class="field">Nội dung notify<textarea name="raw" rows="5" required style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px"></textarea></label>'+
+ '<label class="field">Mã sự kiện nguồn (tùy chọn)<input name="eventId" maxlength="80"></label><p class="error" role="alert"></p><div class="actions form-actions">'+backButton+'<button class="primary">Phân tích và nhận</button></div></form>');
+}
+function parseVp(raw){
+ const rows=raw.normalize('NFC').replace(/<br\s*\/?\s*>/gi,'\n').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const amount=/^([+-])\s*(\d{1,3}(?:,\d{3})+|\d+)\s*(?:₫|VND)$/i.exec(rows[0]||'');
+ const hasAccount=/^Tài khoản\s*:/i.test(rows[1]||'');
+ const account=hasAccount?/^Tài khoản\s*:\s*([\d*\s]+)$/i.exec(rows[1]):null;
+ const balanceIndex=hasAccount?2:1;
+ const balance=/^Số dư\s*:\s*(-?(?:\d{1,3}(?:,\d{3})+|\d+))\s*(?:₫|VND)$/i.exec(rows[balanceIndex]||'');
+ if(!amount||(hasAccount&&!account)||!balance)throw Error('Kiểm tra dòng biến động, số tài khoản nếu có và số dư theo mẫu VPBank.');
+ const external=account?account[1].replace(/\s/g,''):'';
+ const value=Number(amount[2].replaceAll(',',''))*(amount[1]==='-'?-1:1),reportedBalance=Number(balance[1].replaceAll(',',''));
+ if((hasAccount&&!/\d/.test(external))||!value||!Number.isSafeInteger(value)||!Number.isSafeInteger(reportedBalance))throw Error('Mã tài khoản hoặc số tiền trong notify không hợp lệ.');
+ return {external,amount:value,reportedBalance,memo:rows.slice(balanceIndex+1).join(' ')||'Giao dịch VPBank',normalized:rows.join('\n')};
+}
+function resolveNotify(p,source,rawNumber){
+ const normalize=v=>normal(v).replace(/\s/g,'');
+ const token=normalize(rawNumber);
+ const configured=db.children.filter(c=>c.parent===p.id&&normalize(c.map[source]));
+ const rootConfigured=p.notifyRootSources?.includes(source)&&!!p.number;
+ const candidates=token?configured.filter(c=>normalize(c.map[source])===token):configured;
+ const directMatch=token?!!p.number&&token===normalize(p.number):rootConfigured;
+ const count=candidates.length+Number(!!directMatch);
+ if(count===1)return {c:candidates[0]||null,direct:!!directMatch,reason:''};
+ return {c:null,direct:false,reason:count?'Có nhiều tài khoản phù hợp trong cấu hình nhận':token?'Chưa có ánh xạ cho '+rawNumber:'Notify thiếu mã tài khoản và nguồn chưa định nghĩa tài khoản duy nhất'};
+}
+function receiveVp(f,v){
+ let parsed;
+ try{parsed=parseVp(v.raw)}catch(e){error(f,e.message);return}
+ const p=db.parents.find(x=>x.code==='VPB'),received=stamp(),eventId=v.eventId.trim();
+ const previous=txForParent(p.id).filter(t=>t.source==='VPBank App');
+ if(eventId&&previous.some(t=>t.eventId===eventId)){error(f,'Mã sự kiện đã nhận. Số dư giữ nguyên.');return}
+ const repeated=!eventId&&previous.some(t=>t.raw===parsed.normalized);
+ const resolved=repeated?{c:null,direct:false,reason:'Nghi trùng nội dung, cần kiểm tra sao kê'}:resolveNotify(p,'VPBank App',parsed.external);
+ const {c}=resolved;
+ const id=db.nextTx++;
+ const t={id,parent:p.id,child:c?.id||null,direct:resolved.direct,source:'VPBank App',ref:eventId||'NT-'+id,eventId,raw:parsed.normalized,external:parsed.external,amount:parsed.amount,reportedBalance:parsed.reportedBalance,snapshotFor:c?.id||null,received,day:received.slice(0,10),memo:parsed.memo,label:null,origin:'',reason:resolved.reason,audit:[]};
+ defaultsFor(t,c);db.transactions.push(t);
+ parentId=p.id;childId=c?.id||null;tab=c||resolved.direct?'history':'queue';
+ persistThen(c?'Đã nhận tin cho '+c.name+'.':resolved.direct?'Đã nhận tin cho tài khoản gốc.':'Đã lưu tin để kiểm tra và phân bổ.');
+}
+function defaultsFor(t,c){
+ if(t.origin==='Thủ công'||t.label)return;
+ const l=label(t.amount>0?c?.in:c?.out);
+ if(l?.active){t.label=l.id;t.origin='Mặc định'}
+}
+function persistThen(message){store();close();render();notify(message)}
+document.addEventListener('submit',e=>{
+ const f=e.target;if(!['catalog-filter','child-form','label-form','tx-label-form','allocate-form','notify-form','vp-form'].includes(f.id))return;
+ e.preventDefault();const fd=new FormData(f),v=Object.fromEntries(fd);
+ if(f.id==='catalog-filter'){Object.assign(search,v);render();return}
+ if(!isAdmin())return;
+ if(f.id==='vp-form'){receiveVp(f,v);return}
+ if(f.id==='child-form'){
+  const c=child(uid(f.dataset.id)),p=c?.parent||uid(v.parent),code=v.code.trim(),name=v.name.trim();
+  const map=Object.fromEntries(channels.map(s=>[s,v[s].trim()]));
+  if(!code||!name||db.children.some(x=>x.id!==c?.id&&x.parent===p&&normal(x.code)===normal(code))){error(f,'Nhập mã và tên hợp lệ. Mã con phải duy nhất trong tài khoản cha.');return}
+  const conflict=channels.find(s=>map[s]&&db.children.some(x=>x.id!==c?.id&&x.parent===p&&normal(x.map[s])===normal(map[s])));
+  if(conflict){error(f,'Mã con trên '+conflict+' đã được dùng trong tài khoản cha.');return}
+  const record=c||{id:db.nextChild++,parent:p,opening:0};
+  Object.assign(record,{code,name,map,users:fd.getAll('user'),in:uid(v.in),out:uid(v.out)});
+  if(!c)db.children.push(record);
+  parentId=p;childId=record.id;tab='settings';persistThen('Đã lưu tài khoản con và phạm vi người dùng.');return;
+ }
+ if(f.id==='label-form'){
+  const l=label(uid(f.dataset.id)),code=v.code.trim(),name=v.name.trim();
+  if(!code||!name||db.labels.some(x=>x.id!==l?.id&&normal(x.code)===normal(code))){error(f,'Nhập mã, tên và kiểm tra mã đã tồn tại.');return}
+  const item=l||{id:db.nextLabel++};
+  Object.assign(item,{code,name,note:v.note.trim(),active:!!v.active});
+  if(!l)db.labels.push(item);
+  const t=tx(dialogState?.txId);
+  if(t){store();editableTx(t,item.id);notify('Đã tạo định danh. Bấm Áp dụng để gán vào giao dịch.')}
+  else persistThen('Đã lưu định danh.');
+  return;
+ }
+ if(f.id==='tx-label-form'){
+  const t=tx(uid(f.dataset.id)),l=label(uid(v.label));
+  if(l&&!l.active&&l.id!==t.label){error(f,'Chọn định danh đang sử dụng.');return}
+  const next=l?.id||null;
+  t.audit.push({at:stamp(),text:'Định danh: '+(label(t.label)?.name||'Chưa xác định')+' → '+(l?.name||'Chưa xác định')});
+  t.label=next;t.origin='Thủ công';persistThen('Đã cập nhật định danh giao dịch.');return;
+ }
+ if(f.id==='allocate-form'){
+  const t=tx(uid(f.dataset.id)),c=child(uid(v.child)),reason=v.reason.trim();
+  if(!c||c.parent!==t.parent||!reason){error(f,'Chọn tài khoản con phù hợp và nhập lý do.');return}
+  if(t.child===c.id){close();return}
+  const first=!t.child;
+  t.audit.push({at:stamp(),text:'Tài khoản con: '+(child(t.child)?.name||'Chưa xác định')+' → '+c.name+' · '+reason});
+  t.child=c.id;t.reason='';if(first){defaultsFor(t,c);if(t.reportedBalance!==undefined)t.snapshotFor=c.id}
+  persistThen('Đã xác định lại số tài khoản của giao dịch.');return;
+ }
+ const p=parent(uid(v.parent)),ref=v.ref.trim(),memo=v.memo.trim(),external=v.external.trim();
+ if(!p||!ref||!memo||!/^\d{1,12}$/.test(v.amount)||Number(v.amount)<=0){error(f,'Kiểm tra mã giao dịch, nội dung và số tiền VND nguyên dương.');return}
+ if(db.transactions.some(t=>t.parent===p.id&&t.source===v.source&&normal(t.ref)===normal(ref))){error(f,'Notify này đã được ghi nhận. Số dư giữ nguyên.');return}
+ const {c,direct,reason}=resolveNotify(p,v.source,external);
+ const t={id:db.nextTx++,parent:p.id,child:c?.id||null,direct,source:v.source,ref,external,amount:Number(v.amount)*(v.direction==='out'?-1:1),day:stamp().slice(0,10),memo,label:null,origin:'',reason,audit:[]};
+ defaultsFor(t,c);db.transactions.push(t);parentId=p.id;childId=c?.id||null;tab=c||direct?'history':'queue';
+ persistThen(c?'Đã nhận và phân bổ notify vào '+c.name+'.':direct?'Đã nhận notify cho tài khoản gốc.':'Đã nhận notify. Giao dịch đang chờ phân bổ.');
+});
+$('actor').innerHTML=options(users,actor);
+$('actor').onchange=e=>{
+ actor=e.target.value;if($('dialog').open)close();
+ if(!isAdmin()&&!currentChild()){childId=db.children.find(canSeeChild)?.id||null;parentId=child(childId)?.parent||1}
+ tab='history';render();
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.action==='close'){close();return}
+ if(d.parent&&isAdmin()){parentId=Number(d.parent);childId=null;tab='history';render();return}
+ if(d.child&&canSeeChild(child(Number(d.child)))){childId=Number(d.child);parentId=child(childId).parent;tab='history';render();return}
+ if(d.tab&&isAdmin()){tab=d.tab;render();return}
+ if(d.tx&&canSeeTx(tx(Number(d.tx)))){editableTx(tx(Number(d.tx)));return}
+ if(!isAdmin())return;
+ if(d.action==='new-child')open('Thêm tài khoản con',childForm());
+ if(d.action==='new-label')labelForm();
+ if(d.action==='notify')notifyForm();
+ if(d.action==='vp-notify')vpForm();
+ if(d.vp)$('vp-form').elements.raw.value=vpSamples[d.vp];
+ if(d.allocate)allocateForm(tx(Number(d.allocate)));
+ if(d.editLabel)labelForm(label(Number(d.editLabel)));
+ if(d.quickLabel){
+  const selected=uid($('tx-label-form').elements.label.value);
+  labelForm(null,Number(d.quickLabel));dialogState.previousLabel=selected;
+ }
+ if(d.returnTx)editableTx(tx(Number(d.returnTx)),dialogState.previousLabel);
+ if(d.preset){
+  const f=$('notify-form'),acb=d.preset.startsWith('acb');
+  f.elements.parent.value=acb?'2':'1';f.elements.source.value=acb?'VietQR':'SePay';
+  f.elements.ref.value='DEMO-'+String(db.nextTx).padStart(4,'0');
+  f.elements.external.value=['unknown','acb-single'].includes(d.preset)?'':acb?'VA-3781-TUNG':'VA-8024-TUNG';
+  f.elements.direction.value=d.preset==='out'?'out':'in';f.elements.amount.value='500000';f.elements.memo.value='Giao dịch notify mẫu';
+ }
+});
+window.addEventListener('hashchange',navigate);
+navigate();
+</script>
+</body>
+</html>

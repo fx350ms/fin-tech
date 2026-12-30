@@ -10,7 +10,7 @@ Mỗi đặc tả màn hình có mục **Chức năng** và mã truy vết yêu 
 | [MH-01 Dashboard](man-hinh/MH-01-dashboard.md) | FR-17 | MVP |
 | [MH-02 Quản lý tài khoản](man-hinh/MH-02-tai-khoan.md) | FR-01, FR-02, FR-13, FR-14, FR-20 | MVP |
 | [MH-03 Tra cứu số dư và mốc xác nhận](man-hinh/MH-03-so-du.md) | FR-02, FR-03 | MVP |
-| [MH-04 Tra cứu giao dịch và nguồn gốc](man-hinh/MH-04-giao-dich.md) | FR-05, FR-06 | MVP |
+| [MH-04 Tra cứu giao dịch và nguồn gốc](man-hinh/MH-04-giao-dich.md) | FR-05, FR-06, FR-23, FR-24 | MVP |
 | [MH-05 Phân loại giao dịch và quy tắc gợi ý](man-hinh/MH-05-phan-loai.md) | FR-05 | MVP |
 | [MH-06 Nhập sao kê và Excel](man-hinh/MH-06-nhap-sao-ke.md) | FR-06, FR-07 | MVP |
 | [MH-07 Thu nhận thông báo ngân hàng và API QR](man-hinh/MH-07-nguon-tich-hop.md) | FR-06, FR-07 | Sau khi xác định nguồn |
@@ -39,3 +39,7 @@ Mỗi đặc tả màn hình có mục **Chức năng** và mã truy vết yêu 
 | [MH-30 Hồ sơ và cấu hình tài khoản](man-hinh/MH-30-ho-so-cau-hinh-tai-khoan.md) | FR-01, FR-02, FR-13, FR-15, FR-20 | Tích hợp theo từng nguồn |
 | [MH-31 Đối soát sao kê tài khoản](man-hinh/MH-31-doi-soat-sao-ke-tai-khoan.md) | FR-06, FR-07, FR-16, FR-20 | MVP |
 | [MH-32 Thêm giao dịch thủ công](man-hinh/MH-32-them-giao-dich-thu-cong.md) | FR-05, FR-06, FR-07, FR-15, FR-16, FR-20 | Bản phân tích đề xuất |
+| [MH-33 Tài khoản con và phân bổ giao dịch](man-hinh/MH-33-tai-khoan-con-va-phan-bo-giao-dich.md) | FR-06, FR-13, FR-14, FR-15, FR-20, FR-21 | Bản phân tích cho prototype |
+| [MH-34 Quản lý định danh giao dịch](man-hinh/MH-34-quan-ly-dinh-danh-giao-dich.md) | FR-05, FR-13, FR-15, FR-22 | Bản phân tích cho prototype |
+| [MH-35 Duyệt giao dịch](man-hinh/MH-35-duyet-giao-dich.md) | FR-13, FR-14, FR-15, FR-16, FR-23 | Bản phân tích cho prototype |
+| [MH-36 Thống kê giao dịch](man-hinh/MH-36-thong-ke-giao-dich.md) | FR-04, FR-05, FR-14, FR-24 | Bản phân tích cho prototype |

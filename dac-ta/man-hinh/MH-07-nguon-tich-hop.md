@@ -27,4 +27,4 @@ Kiểm tra quyền chức năng cho mỗi thao tác. Dữ liệu tài khoản v�
 
 ## Nghiệm thu
 
-Sự kiện gửi lại không tạo phát sinh trùng. Thông báo là tín hiệu sớm và có thể chờ xác nhận.
+Sự kiện gửi lại không tạo phát sinh trùng. Giao dịch API ngân hàng hoặc notify điện thoại được tự động duyệt khi xác định đúng tài khoản và giao dịch duy nhất theo [MH-35](MH-35-duyet-giao-dich.md). Trường hợp chưa đủ căn cứ được đưa vào danh sách cần xử lý.

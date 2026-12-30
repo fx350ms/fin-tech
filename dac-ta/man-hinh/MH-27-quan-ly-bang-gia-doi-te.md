@@ -6,7 +6,7 @@
 
 ## Mục đích
 
-Quản lý các bảng giá đổi tệ theo nhóm khách. Mỗi nhóm khách là một bảng giá. Một bảng giá có nhiều dòng chi tiết, mỗi dòng áp dụng cho một khoảng giá trị và chứa mức giá theo từng kênh. Khách hàng có tối đa một bảng giá hiện hành.
+Quản lý các bảng giá đổi RMB sang VND theo nhóm khách. Mỗi nhóm khách là một bảng giá. Mỗi dòng chi tiết áp dụng cho một khoảng số tiền RMB và chứa tỷ giá VND/RMB theo từng kênh. Khách hàng có tối đa một bảng giá hiện hành.
 
 ## Bố cục và chức năng
 

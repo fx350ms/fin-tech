@@ -16,11 +16,13 @@ Tiêu đề mỗi module có nút biểu tượng **⠿** ngay trước tên mod
 
 ## Chức năng
 
+Chọn một thẻ số tài khoản để xem số dư, số giao dịch, tổng số tiền giao dịch, tổng thu, tổng chi và các giao dịch gần đây của số đó. Thẻ chi tiết có liên kết mở danh sách đã chọn sẵn tài khoản và biểu đồ dòng thời gian. Biểu đồ tròn dùng số dư dương của từng số tài khoản theo nguyên tệ, hiển thị số dư và tỷ trọng trong chú giải.
+
 ### Module và bộ lọc
 
 | Module | Nội dung và thao tác | Bộ lọc riêng |
 |---|---|---|
-| Thống kê chung | Tài sản sẵn có, công nợ, tài sản ước tính bằng tài sản sẵn có cộng công nợ, số khách hàng, số giao dịch đến/đi/nội bộ, tiền vào/ra và số giao dịch nghi vấn. Công nợ và số khách hàng là dữ liệu mẫu trong prototype, chờ phân tích nghiệp vụ. | Không có. Dùng kỳ thống kê ghi trên Dashboard. |
+| Thống kê chung | Số dư tài khoản, số khách hàng, tổng số giao dịch, tổng số tiền giao dịch, tổng thu, tổng chi, số giao dịch nội bộ và số giao dịch nghi vấn. Tích hợp công nợ và chỉ tiêu tài sản ước tính được phân tích ở giai đoạn sau. | Không có. Dùng kỳ thống kê ghi trên Dashboard. |
 | Số dư tài khoản | Thẻ hiển thị tên ngân hàng, số tài khoản đã che và số dư từng tài khoản được phép xem. | Không có. Dùng mốc số dư ghi trên Dashboard. |
 | Phân bố tài sản | Biểu đồ tròn và chú giải tỷ trọng số dư dương theo tài khoản. Hiển thị trạng thái trống khi thiếu số dư dương. | Không có. Dùng mốc số dư ghi trên Dashboard. |
 | Biến động số dư | Biểu đồ đường với trục X là thời gian và trục Y là số dư cuối mốc của các tài khoản được chọn. Đoạn tăng màu xanh và đoạn giảm màu đỏ. | Từ ngày, đến ngày, chọn nhiều tài khoản, chế độ **Theo tháng** hoặc **Theo năm**. |
